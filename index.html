@@ -232,6 +232,14 @@
         <h1>Shopee Affiliate Hunter</h1>
         <p id="auth-status" class="sub">Verificando sessão...</p>
       </div>
+	  <div>
+		<h1>Shopee Affiliate Hunter</h1>
+		<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px;">
+			<p id="auth-status" class="sub" style="margin:0;">Verificando sessão...</p>
+			<span id="shopee-badge" class="muted" style="padding:2px 8px;border-radius:999px;border:1px solid #334155;">Shopee: verificando...</span>
+		</div>
+	  </div>
+
       <nav id="nav-tabs">
         <button type="button" class="tab-btn active" data-tab="manual">Busca Manual</button>
         <button type="button" class="tab-btn" data-tab="daily">Diária</button>
@@ -561,6 +569,49 @@
         return null;
       }
     }
+	
+	async function refreshShopeeStatus() {
+		const badge = document.getElementById("shopee-badge");
+		if (!badge) return;
+		if (!sb) {
+			badge.textContent = "Shopee: aguardando chave";
+			badge.style.color = "#94a3b8";
+			badge.style.borderColor = "#334155";
+			return;
+		}
+		const { data: sessionData } = await sb.auth.getSession();
+		const user = sessionData?.session?.user;
+		if (!user) {
+			badge.textContent = "Shopee: desconectada";
+			badge.style.color = "#fbbf24";
+			badge.style.borderColor = "rgba(251,191,36,0.4)";
+			return;
+		}
+		const { data: acc, error } = await sb
+			.from("affiliate_accounts")
+			.select("label,status,last_verified_at")
+			.eq("user_id", user.id)
+			.order("created_at", { ascending: false })
+			.limit(1)
+			.maybeSingle();
+
+		if (error || !acc) {
+			badge.textContent = "Shopee: não conectada";
+			badge.style.color = "#fbbf24";
+			badge.style.borderColor = "rgba(251,191,36,0.4)";
+			return;
+		}
+		if (acc.status === "connected") {
+			badge.textContent = `Shopee conectada: ${acc.label}`;
+			badge.style.color = "#34d399";
+			badge.style.borderColor = "rgba(52,211,153,0.45)";
+		} else {
+			badge.textContent = `Shopee erro (${acc.status}): ${acc.label}`;
+			badge.style.color = "#f87171";
+			badge.style.borderColor = "rgba(248,113,113,0.45)";
+		}
+		}
+
 
     document.getElementById("nav-tabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
