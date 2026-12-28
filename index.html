@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopee Affiliate Hunter</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: #0f172a;
+      --panel-2: #090d16;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(2, 6, 23, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+    }
+    main.wrap { padding-top: 24px; padding-bottom: 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .grid-search {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 720px) {
+      .grid-search { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, button, a.btn-secondary { font: inherit; }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="datetime-local"] {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #090d16;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+    .auth-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: var(--panel-2);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: rgba(249, 115, 22, 0.16);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      background: var(--panel-2);
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .rules-note { margin-left: auto; font-size: 11px; color: var(--muted); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--ok);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin: 10px 0 14px;
+    }
+    .actions { display: flex; gap: 8px; }
+    .actions > * { flex: 1; }
+    .ai-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      margin: 12px 0;
+    }
+    .ai-box label { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--ok); font-weight: 600; }
+    .ai-box label.off { color: #64748b; font-weight: 400; }
+    .field { margin-bottom: 12px; }
+    .row-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+    .inline-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent-hover);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    pre {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12px;
+      color: var(--ok);
+      overflow-x: auto;
+    }
+    .warn { color: var(--warn); font-size: 12px; }
+    .ok { color: var(--ok); font-size: 12px; }
+    .err { color: var(--err); font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-row">
+      <div>
+        <h1>Shopee Affiliate Hunter</h1>
+        <p id="auth-status" class="sub">Verificando sessão...</p>
+      </div>
+      <nav id="nav-tabs">
+        <button type="button" class="tab-btn active" data-tab="manual">Busca Manual</button>
+        <button type="button" class="tab-btn" data-tab="daily">Diária</button>
+        <button type="button" class="tab-btn" data-tab="queue">Flow &amp; Agendar</button>
+        <button type="button" class="tab-btn" data-tab="metrics">Desempenho</button>
+        <button type="button" class="tab-btn" data-tab="account">Conta Shopee</button>
+        <button type="button" class="tab-btn" data-tab="auth">Acesso</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- BUSCA MANUAL -->
+    <section id="tab-manual" class="tab-panel active">
+      <form id="manual-form" class="card">
+        <div class="grid-search">
+          <div>
+            <label for="query-input">Produto ou nicho (ex.: piscina, material escolar)</label>
+            <input id="query-input" type="text" value="material escolar" required />
+          </div>
+          <button type="submit" class="btn-primary">Buscar &amp; Pontuar</button>
+        </div>
+        <div class="chips">
+          <span class="muted">Sugestões (+30/60d):</span>
+          <button type="button" class="chip" data-term="piscina">piscina</button>
+          <button type="button" class="chip" data-term="material escolar">material escolar</button>
+          <button type="button" class="chip" data-term="viagem">viagem</button>
+          <button type="button" class="chip" data-term="organizador cozinha">organizador cozinha</button>
+          <span class="rules-note">Critérios PDF bloqueados: nota ≥ 4,7 • comissão ≥ 10% • até 500 afiliados • R$ 30–500</span>
+        </div>
+      </form>
+      <p id="manual-feedback" class="muted" style="margin-top:12px;"></p>
+      <div id="results-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- DIÁRIA -->
+    <section id="tab-daily" class="tab-panel">
+      <div class="card row-flex">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:16px;">Mineração Diária Automática</h2>
+          <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens salvos em <code>mined_products</code>.</p>
+        </div>
+        <div class="actions" style="flex:0 0 auto;">
+          <button type="button" id="btn-run-daily" class="btn-primary">Rodar daily-mining</button>
+          <button type="button" id="btn-load-saved" class="btn-secondary">Atualizar lista</button>
+        </div>
+      </div>
+      <pre id="daily-output" style="margin-top:14px;">Pronto para executar.</pre>
+    </section>
+
+    <!-- FLOW & AGENDAR -->
+    <section id="tab-queue" class="tab-panel">
+      <form id="queue-form" class="card" style="max-width:720px;">
+        <h2 style="margin:0 0 6px;font-size:16px;">Upload &amp; Agendamento de Vídeo (Flow → Shopee)</h2>
+        <p id="linked-product" class="warn">Nenhum produto selecionado ainda.</p>
+        <input id="product-url" type="hidden" />
+        <input id="product-id" type="hidden" />
+        <div class="field">
+          <label for="video-file">Arquivo de vídeo (MP4/MOV)</label>
+          <input id="video-file" type="file" accept="video/mp4,video/quicktime" />
+        </div>
+        <div class="field">
+          <label for="video-title">Título otimizado</label>
+          <input id="video-title" type="text" required />
+        </div>
+        <div class="field">
+          <label for="video-hashtags">Hashtags principais</label>
+          <input id="video-hashtags" type="text" value="#shopeebrasil #achadinhosshopee #viral" />
+        </div>
+        <div class="field">
+          <label for="video-schedule">Data e hora do agendamento</label>
+          <input id="video-schedule" type="datetime-local" required />
+        </div>
+        <div class="ai-box">
+          <label><input type="checkbox" checked disabled /> Conteúdo feito por IA (obrigatório / travado)</label>
+          <label class="off"><input type="checkbox" disabled /> Patrocinado / Publi (desmarcado)</label>
+          <label class="off"><input type="checkbox" disabled /> Parceria paga (desmarcado)</label>
+          <label class="off"><input type="checkbox" disabled /> Outras marcações (desmarcadas)</label>
+        </div>
+        <button type="submit" class="btn-primary">Salvar na Fila &amp; Agendar</button>
+        <p id="queue-feedback" class="ok" style="margin-top:10px;"></p>
+      </form>
+    </section>
+
+    <!-- DESEMPENHO -->
+    <section id="tab-metrics" class="tab-panel">
+      <div class="metrics-grid">
+        <div class="card"><div class="muted">Visualizações</div><div id="m-views" style="font-size:26px;font-weight:700;margin-top:6px;">0</div></div>
+        <div class="card"><div class="muted">Cliques</div><div id="m-clicks" style="font-size:26px;font-weight:700;margin-top:6px;">0</div></div>
+        <div class="card"><div class="muted">Pedidos</div><div id="m-orders" style="font-size:26px;font-weight:700;margin-top:6px;">0</div></div>
+        <div class="card"><div class="muted">Comissão Estimada</div><div id="m-comm" style="font-size:26px;font-weight:700;margin-top:6px;">R$ 0,00</div></div>
+      </div>
+    </section>
+
+    <!-- CONTA SHOPEE (ABA EXCLUSIVA) -->
+    <section id="tab-account" class="tab-panel">
+      <form id="shopee-account-form" class="card" style="max-width:620px;">
+        <div class="row-flex" style="margin-bottom:12px;">
+          <h2 style="margin:0;font-size:16px;">Dados da Conta API Afiliados Shopee</h2>
+          <button type="button" class="inline-link" data-go-tab="auth">Gerenciar login / registro</button>
+        </div>
+        <div class="field">
+          <label for="acc-label">Rótulo da conta</label>
+          <input id="acc-label" type="text" placeholder="Ex.: Zoharis" required />
+        </div>
+        <div class="field">
+          <label for="acc-appid">App ID / Credential</label>
+          <input id="acc-appid" type="text" placeholder="Ex.: 18368280984" required />
+        </div>
+        <div class="field">
+          <label for="acc-key">Chave / Token da conta (opcional)</label>
+          <input id="acc-key" type="text" placeholder="Chave exibida na conta" />
+        </div>
+        <div class="field">
+          <label for="acc-secret">API Secret (opcional — deixe em branco se não possuir)</label>
+          <input id="acc-secret" type="password" placeholder="Assinatura SHA256 configurada no backend se vazio" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Salvar &amp; Testar Conexão API</button>
+        <p id="shopee-feedback" class="muted" style="margin-top:10px;"></p>
+        <p class="warn" style="margin:8px 0 0;">Sem Secret informado no cliente, a assinatura SHA256 depende de configuração no backend/Edge Function.</p>
+      </form>
+    </section>
+
+    <!-- ACESSO: LOGIN & REGISTRO (ABA EXCLUSIVA) -->
+    <section id="tab-auth" class="tab-panel">
+      <div class="card" style="max-width:540px;">
+        <div class="auth-switch" role="tablist">
+          <button type="button" id="mode-login" class="mode-btn active" role="tab" aria-selected="true">Entrar</button>
+          <button type="button" id="mode-signup" class="mode-btn" role="tab" aria-selected="false">Criar conta</button>
+        </div>
+
+        <form id="login-form">
+          <h2 style="margin:0 0 12px;font-size:16px;">Login Supabase Auth</h2>
+          <div class="field">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" placeholder="seu@email.com" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Senha</label>
+            <input id="login-password" type="password" placeholder="Sua senha" required />
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-primary">Entrar</button>
+            <button type="button" id="btn-logout" class="btn-secondary">Sair</button>
+          </div>
+          <div id="login-feedback" class="muted" style="margin-top:10px;"></div>
+        </form>
+
+        <form id="signup-form" style="display:none;">
+          <h2 style="margin:0 0 12px;font-size:16px;">Registrar nova conta</h2>
+          <div class="field">
+            <label for="signup-name">Nome ou marca (opcional)</label>
+            <input id="signup-name" type="text" placeholder="Ex.: Loja Zoharis" />
+          </div>
+          <div class="field">
+            <label for="signup-email">E-mail</label>
+            <input id="signup-email" type="email" placeholder="seu@email.com" required />
+          </div>
+          <div class="field">
+            <label for="signup-password">Senha (mín. 6 caracteres)</label>
+            <input id="signup-password" type="password" minlength="6" placeholder="Crie uma senha" required />
+          </div>
+          <div class="field">
+            <label for="signup-password-confirm">Confirmar senha</label>
+            <input id="signup-password-confirm" type="password" minlength="6" placeholder="Repita a senha" required />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%;">Criar conta no Supabase</button>
+          <div id="signup-feedback" class="muted" style="margin-top:10px;"></div>
+        </form>
+
+        <hr class="divider" />
+
+        <form id="runtime-key-form">
+          <h3 style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">Chave pública do projeto (salva no navegador)</h3>
+          <p class="muted" style="margin:0 0 10px;">
+            Secrets do Supabase (Edge Functions) não ficam acessíveis no navegador. Informe uma vez a chave pública (<code>publishable</code> / <code>anon</code>) ou abra com <code>?sb_key=...</code>.
+          </p>
+          <div class="field">
+            <input id="runtime-sb-key" type="password" placeholder="sb_publishable_... ou eyJ..." autocomplete="off" />
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn-secondary">Salvar chave no navegador</button>
+            <button type="button" id="btn-clear-key" class="btn-secondary">Limpar</button>
+          </div>
+          <p id="runtime-key-feedback" class="muted" style="margin-top:8px;"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://uanktbuayyihkqtxupep.supabase.co";
+    const STORAGE_KEY = "shopee_hunter_sb_key";
+
+    let currentKey = "";
+    let sb = null;
+    let pendingConfirmationEmail = "";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getRedirectUrl() {
+      return window.location.origin.startsWith("http")
+        ? window.location.origin + window.location.pathname
+        : undefined;
+    }
+
+    function bootstrapKey() {
+      const url = new URL(window.location.href);
+      const fromQuery = url.searchParams.get("sb_key");
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const fromHash = hashParams.get("sb_key");
+      const key = (fromQuery || fromHash || localStorage.getItem(STORAGE_KEY) || "").trim();
+
+      if (fromQuery || fromHash) {
+        if (key) localStorage.setItem(STORAGE_KEY, key);
+        url.searchParams.delete("sb_key");
+        window.history.replaceState({}, "", url.pathname + url.search);
+      }
+      return key;
+    }
+
+    function initSupabaseClient(key) {
+      currentKey = (key || "").trim();
+      if (!currentKey || currentKey.startsWith("COLE_SUA_") || !window.supabase?.createClient) {
+        sb = null;
+        return null;
+      }
+      localStorage.setItem(STORAGE_KEY, currentKey);
+      sb = window.supabase.createClient(SUPABASE_URL, currentKey);
+      return sb;
+    }
+
+    function setTab(name) {
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "tab-" + name);
+      });
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === name);
+      });
+    }
+
+    function setAuthMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("login-form").style.display = isLogin ? "block" : "none";
+      document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
+      document.getElementById("mode-login").classList.toggle("active", isLogin);
+      document.getElementById("mode-signup").classList.toggle("active", !isLogin);
+      document.getElementById("mode-login").setAttribute("aria-selected", String(isLogin));
+      document.getElementById("mode-signup").setAttribute("aria-selected", String(!isLogin));
+    }
+
+    function missingKeyMessage() {
+      return 'Sem chave pública no navegador. Salve em <button type="button" class="inline-link" data-go-tab="auth">Acesso</button> (no rodapé).';
+    }
+
+    function bindGoTabLinks(container) {
+      container?.querySelectorAll("[data-go-tab]").forEach((el) => {
+        el.addEventListener("click", () => setTab(el.dataset.goTab));
+      });
+    }
+
+    function renderLoginConfirmationNotice(email, prefixText = "") {
+      pendingConfirmationEmail = (email || "").trim();
+      setAuthMode("login");
+      setTab("auth");
+
+      const emailInput = document.getElementById("login-email");
+      if (emailInput && pendingConfirmationEmail) {
+        emailInput.value = pendingConfirmationEmail;
+      }
+
+      const fb = document.getElementById("login-feedback");
+      const safeEmail = escapeHtml(pendingConfirmationEmail);
+      const safePrefix = prefixText ? `${escapeHtml(prefixText)} ` : "";
+
+      fb.innerHTML = `
+        <div class="warn" style="font-weight:600;">
+          ${safePrefix}Confirme o e-mail enviado para <strong>${safeEmail}</strong> antes de fazer login.
+        </div>
+        <div style="margin-top:6px;">
+          <button type="button" id="btn-resend-confirmation" class="inline-link">Reenviar e-mail de confirmação</button>
+        </div>
+      `;
+
+      document.getElementById("btn-resend-confirmation")?.addEventListener("click", async () => {
+        if (!sb || !pendingConfirmationEmail) return;
+        const redirectTo = getRedirectUrl();
+        const { error } = await sb.auth.resend({
+          type: "signup",
+          email: pendingConfirmationEmail,
+          options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+        });
+        fb.innerHTML = error
+          ? `<span class="err">Erro ao reenviar: ${escapeHtml(error.message)}</span>`
+          : `<span class="ok">Novo link de confirmação enviado para ${safeEmail}.</span>`;
+      });
+    }
+
+    async function refreshSession() {
+      const statusEl = document.getElementById("auth-status");
+      if (!sb) {
+        statusEl.textContent = "Aguardando chave pública na aba Acesso";
+        return null;
+      }
+      try {
+        const { data } = await sb.auth.getSession();
+        const user = data.session?.user;
+        if (!user) {
+          statusEl.textContent = "Não autenticado (vá em Acesso)";
+          return null;
+        }
+        if (!user.email_confirmed_at) {
+          await sb.auth.signOut().catch(() => {});
+          statusEl.textContent = "E-mail pendente de confirmação";
+          return null;
+        }
+        statusEl.textContent = `Conectado: ${user.email}`;
+        return data.session.access_token;
+      } catch {
+        statusEl.textContent = "Erro ao ler sessão Supabase";
+        return null;
+      }
+    }
+
+    document.getElementById("nav-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+      setTab(btn.dataset.tab);
+    });
+
+    bindGoTabLinks(document);
+
+    document.getElementById("mode-login").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("mode-signup").addEventListener("click", () => setAuthMode("signup"));
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("query-input").value = chip.dataset.term;
+      });
+    });
+
+    document.getElementById("runtime-key-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inputVal = document.getElementById("runtime-sb-key").value.trim();
+      const fb = document.getElementById("runtime-key-feedback");
+      if (!initSupabaseClient(inputVal)) {
+        fb.textContent = "Chave inválida.";
+        return;
+      }
+      document.getElementById("runtime-sb-key").value = "";
+      fb.textContent = "Chave salva neste navegador. Testando sessão...";
+      await refreshSession();
+      await loadMetrics();
+    });
+
+    document.getElementById("btn-clear-key").addEventListener("click", async () => {
+      localStorage.removeItem(STORAGE_KEY);
+      sb = null;
+      currentKey = "";
+      document.getElementById("runtime-sb-key").value = "";
+      document.getElementById("runtime-key-feedback").textContent = "Chave removida deste navegador.";
+      await refreshSession();
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("login-feedback");
+      if (!sb) {
+        fb.innerHTML = missingKeyMessage();
+        bindGoTabLinks(fb);
+        return;
+      }
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        const msg = (error.message || "").toLowerCase();
+        if (msg.includes("email not confirmed")) {
+          renderLoginConfirmationNotice(email, "Login bloqueado:");
+          return;
+        }
+        fb.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
+        return;
+      }
+
+      if (!data.user?.email_confirmed_at) {
+        await sb.auth.signOut().catch(() => {});
+        renderLoginConfirmationNotice(email, "Login bloqueado:");
+        await refreshSession();
+        return;
+      }
+
+      fb.innerHTML = `<span class="ok">Sessão iniciada!</span>`;
+      await refreshSession();
+      await loadMetrics();
+      setTab("account");
+    });
+
+    document.getElementById("signup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("signup-feedback");
+      if (!sb) {
+        fb.innerHTML = missingKeyMessage();
+        bindGoTabLinks(fb);
+        return;
+      }
+
+      const displayName = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = document.getElementById("signup-password").value;
+      const confirm = document.getElementById("signup-password-confirm").value;
+
+      if (password !== confirm) {
+        fb.innerHTML = `<span class="err">As senhas não conferem.</span>`;
+        return;
+      }
+
+      const redirectTo = getRedirectUrl();
+      const { error } = await sb.auth.signUp({
+        email,
+        password,
+        options: {
+          ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
+          data: { display_name: displayName || undefined },
+        },
+      });
+
+      if (error) {
+        fb.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
+        return;
+      }
+
+      // Garante retorno para a tela de login exigindo confirmação de e-mail
+      await sb.auth.signOut().catch(() => {});
+      document.getElementById("signup-form").reset();
+      fb.textContent = "";
+      renderLoginConfirmationNotice(email, "Conta criada!");
+      await refreshSession();
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      if (!sb) return;
+      await sb.auth.signOut();
+      document.getElementById("login-feedback").innerHTML = `<span class="muted">Sessão encerrada.</span>`;
+      await refreshSession();
+    });
+
+    document.getElementById("shopee-account-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("shopee-feedback");
+      const token = await refreshSession();
+      if (!token) {
+        fb.innerHTML = 'Faça login na aba <button type="button" class="inline-link" data-go-tab="auth">Acesso</button> primeiro.';
+        bindGoTabLinks(fb);
+        return;
+      }
+      fb.textContent = "Enviando dados da conta para validação...";
+      const secretVal = document.getElementById("acc-secret").value.trim();
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/shopee-affiliate-proxy`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: currentKey,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          action: "save_and_test",
+          label: document.getElementById("acc-label").value.trim(),
+          appId: document.getElementById("acc-appid").value.trim(),
+          apiKey: document.getElementById("acc-key").value.trim(),
+          secret: secretVal || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const code = data.response?.errors?.[0]?.extensions?.code ?? res.status;
+      const msg = data.response?.errors?.[0]?.message ?? data.error ?? "verifique App ID e configuração no backend";
+      fb.textContent = data.ok ? "Conexão válida! Conta salva." : `Falha na API (${code}): ${msg}`;
+    });
+
+    function renderCards(items) {
+      const grid = document.getElementById("results-grid");
+      if (!items || !items.length) {
+        grid.innerHTML = `<p class="muted">Nenhum produto retornado para os critérios do PDF.</p>`;
+        return;
+      }
+      grid.innerHTML = items.map((item, idx) => `
+        <article class="card">
+          <div class="row-flex">
+            <span class="badge">Score ${Number(item.opportunity_score || 0)}/100 • ${escapeHtml(item.decision_tier || "")}</span>
+            <span class="muted">${escapeHtml(item.source_mode || "")}</span>
+          </div>
+          <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(item.title)}</h3>
+          <div class="meta-grid">
+            <div>Preço: R$ ${Number(item.price || 0).toFixed(2)}</div>
+            <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})</div>
+            <div>Nota: ${escapeHtml(item.rating)}</div>
+            <div>Afiliados: ${escapeHtml(item.affiliates_count)}</div>
+          </div>
+          <div class="actions">
+            <a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir p/ Flow</a>
+            <button type="button" data-index="${idx}" class="btn-primary btn-schedule">Agendar</button>
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll(".btn-schedule").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = items[Number(btn.dataset.index)];
+          if (!item) return;
+          document.getElementById("product-id").value = item.id || "";
+          document.getElementById("product-url").value = item.product_url || "";
+          document.getElementById("video-title").value = `${item.title} — teste rápido`;
+          document.getElementById("linked-product").innerHTML =
+            `Produto: ${escapeHtml(item.title)} (<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" style="color:#fb923c;">link do anúncio</a>)`;
+          setTab("queue");
+        });
+      });
+    }
+
+    document.getElementById("manual-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("manual-feedback");
+      const token = await refreshSession();
+      if (!token) {
+        fb.textContent = "Faça login na aba Acesso para chamar manual-mining.";
+        return;
+      }
+      fb.textContent = "Minerando conforme metodologia do PDF...";
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/manual-mining`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: currentKey,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ query: document.getElementById("query-input").value.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        fb.textContent = `Erro: ${data.error || res.status}`;
+        return;
+      }
+      fb.textContent = `${data.count} produto(s) encontrado(s) para "${data.query}".`;
+      renderCards(data.items || []);
+    });
+
+    document.getElementById("btn-run-daily").addEventListener("click", async () => {
+      const out = document.getElementById("daily-output");
+      const token = await refreshSession();
+      if (!token) {
+        out.textContent = "Faça login na aba Acesso para executar daily-mining.";
+        return;
+      }
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/daily-mining`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: currentKey,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          price: 129.9, rating: 4.8, salesCount: 420, affiliatesCount: 260,
+          commissionPct: 16, stockAvailable: true, sellerScore: 4.8,
+          videoPotential0to5: 4.5, isRecent48h: true, isHot: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      out.textContent = JSON.stringify(data, null, 2);
+    });
+
+    document.getElementById("btn-load-saved").addEventListener("click", async () => {
+      const out = document.getElementById("daily-output");
+      if (!sb) {
+        out.textContent = "Salve a chave pública na aba Acesso para consultar mined_products.";
+        return;
+      }
+      const { data, error } = await sb.from("mined_products").select("*").order("created_at", { ascending: false }).limit(24);
+      out.textContent = error ? error.message : JSON.stringify(data, null, 2);
+    });
+
+    document.getElementById("queue-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById("queue-feedback");
+      if (!sb) {
+        fb.textContent = "Salve a chave pública na aba Acesso para salvar na fila.";
+        return;
+      }
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user || !user.email_confirmed_at) {
+        fb.textContent = "Faça login com e-mail confirmado na aba Acesso primeiro.";
+        return;
+      }
+      const file = document.getElementById("video-file").files[0];
+      let storagePath = "pending_upload.mp4";
+      if (file) {
+        storagePath = `${user.id}/${Date.now()}_${file.name}`;
+        const { error: upErr } = await sb.storage.from("videos").upload(storagePath, file);
+        if (upErr) {
+          fb.textContent = `Erro no upload (crie o bucket 'videos'): ${upErr.message}`;
+          return;
+        }
+      }
+      const tags = document.getElementById("video-hashtags").value.split(/\s+/).filter(Boolean);
+      const { error } = await sb.from("video_queue").insert({
+        user_id: user.id,
+        mined_product_id: document.getElementById("product-id").value || null,
+        video_storage_path: storagePath,
+        optimized_title: document.getElementById("video-title").value,
+        hashtags: tags,
+        ai_generated_only: true,
+        other_disclosure_flags: { sponsored: false, paid_partnership: false, edited_media: false },
+        scheduled_for: new Date(document.getElementById("video-schedule").value).toISOString(),
+        publish_status: "scheduled",
+      });
+      fb.textContent = error ? `Erro ao salvar: ${error.message}` : "Agendado na fila com marcação de IA obrigatória!";
+    });
+
+    async function loadMetrics() {
+      if (!sb) return;
+      const { data } = await sb.from("performance_snapshots").select("views,clicks,orders,commission_brl");
+      if (!data) return;
+      const sum = (k) => data.reduce((acc, r) => acc + Number(r[k] || 0), 0);
+      document.getElementById("m-views").textContent = sum("views");
+      document.getElementById("m-clicks").textContent = sum("clicks");
+      document.getElementById("m-orders").textContent = sum("orders");
+      document.getElementById("m-comm").textContent = `R$ ${sum("commission_brl").toFixed(2)}`;
+    }
+
+    initSupabaseClient(bootstrapKey());
+    refreshSession();
+    loadMetrics();
+  </script>
+</body>
+</html>
