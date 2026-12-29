@@ -141,6 +141,16 @@
       text-align: center;
       cursor: pointer;
     }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--err);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
     .auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
     .mode-btn {
       flex: 1;
@@ -174,7 +184,7 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .chip:hover { border-color: var(--accent); }
+    .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent-hover); }
     .rules-note { margin-left: auto; font-size: 11px; color: var(--muted); }
     .cards-grid {
       display: grid;
@@ -193,7 +203,7 @@
     }
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
     }
     .badge {
@@ -205,6 +215,9 @@
       padding: 3px 8px;
       border-radius: 6px;
     }
+    .badge-warn { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+    .badge-err { background: rgba(248, 113, 113, 0.16); color: var(--err); }
+    .badge-info { background: rgba(96, 165, 250, 0.16); color: #93c5fd; }
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -236,6 +249,16 @@
       cursor: pointer;
       font-size: 12px;
     }
+    .error-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: var(--err);
+      font-size: 12px;
+      word-break: break-word;
+    }
     .warn { color: var(--warn); font-size: 12px; }
     .ok { color: var(--ok); font-size: 12px; }
     .err { color: var(--err); font-size: 12px; }
@@ -257,6 +280,7 @@
         <button type="button" class="tab-btn active" data-tab="manual">Busca Manual</button>
         <button type="button" class="tab-btn" data-tab="daily">Diária</button>
         <button type="button" class="tab-btn" data-tab="queue">Flow &amp; Agendar</button>
+        <button type="button" class="tab-btn" data-tab="status">Fila / Status</button>
         <button type="button" class="tab-btn" data-tab="metrics">Desempenho</button>
         <button type="button" class="tab-btn" data-tab="account">Conta Shopee</button>
         <button type="button" class="tab-btn" data-tab="auth">Acesso</button>
@@ -367,6 +391,36 @@
         <button type="submit" class="btn-primary">Guardar na Fila &amp; Agendar</button>
         <p id="queue-feedback" class="ok" style="margin-top:10px;"></p>
       </form>
+    </section>
+
+    <!-- FILA / STATUS -->
+    <section id="tab-status" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="row-flex">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Acompanhamento de Publicação</h2>
+            <p class="muted" style="margin:0;">Veja vídeos agendados, publicados, em processamento ou com erro em <code>video_queue</code>.</p>
+          </div>
+          <button type="button" id="btn-refresh-queue" class="btn-primary">Atualizar fila</button>
+        </div>
+        <div class="chips" id="queue-filter-chips">
+          <button type="button" class="chip active" data-qstatus="all">Todos</button>
+          <button type="button" class="chip" data-qstatus="scheduled">Agendados</button>
+          <button type="button" class="chip" data-qstatus="processing">Publicando</button>
+          <button type="button" class="chip" data-qstatus="published">Publicados</button>
+          <button type="button" class="chip" data-qstatus="failed">Com erro</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid" style="margin-bottom:14px;">
+        <div class="card"><div class="muted">Agendados</div><div id="qs-scheduled" style="font-size:24px;font-weight:700;margin-top:6px;color:var(--warn);">0</div></div>
+        <div class="card"><div class="muted">Publicando</div><div id="qs-processing" style="font-size:24px;font-weight:700;margin-top:6px;color:#93c5fd;">0</div></div>
+        <div class="card"><div class="muted">Publicados</div><div id="qs-published" style="font-size:24px;font-weight:700;margin-top:6px;color:var(--ok);">0</div></div>
+        <div class="card"><div class="muted">Com erro</div><div id="qs-failed" style="font-size:24px;font-weight:700;margin-top:6px;color:var(--err);">0</div></div>
+      </div>
+
+      <p id="queue-status-feedback" class="muted"></p>
+      <div id="queue-list-grid" class="cards-grid"></div>
     </section>
 
     <!-- DESEMPENHO -->
@@ -481,6 +535,8 @@
     let currentKey = "";
     let sb = null;
     let pendingConfirmationEmail = "";
+    let currentQueueFilter = "all";
+    let queueRowsCache = [];
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -488,6 +544,13 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatDatePt(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
     }
 
     function getRedirectUrl() {
@@ -529,6 +592,7 @@
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === name);
       });
+      if (name === "status") loadQueueStatus();
     }
 
     function setAuthMode(mode) {
@@ -657,7 +721,7 @@
     document.getElementById("mode-login").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("mode-signup").addEventListener("click", () => setAuthMode("signup"));
 
-    document.querySelectorAll(".chip").forEach((chip) => {
+    document.querySelectorAll(".chip[data-term]").forEach((chip) => {
       chip.addEventListener("click", () => {
         document.getElementById("query-input").value = chip.dataset.term;
       });
@@ -1016,6 +1080,138 @@
         publish_status: "scheduled",
       });
       fb.textContent = error ? `Erro ao guardar: ${error.message}` : "Agendado na fila com marcação de IA obrigatória!";
+      if (!error) await loadQueueStatus();
+    });
+
+    function statusBadgeHtml(status) {
+      const s = String(status || "scheduled");
+      if (s === "published") return `<span class="badge">Publicado</span>`;
+      if (s === "failed" || s === "error") return `<span class="badge badge-err">Erro</span>`;
+      if (s === "processing") return `<span class="badge badge-info">Publicando</span>`;
+      return `<span class="badge badge-warn">Agendado</span>`;
+    }
+
+    function renderQueueList() {
+      const grid = document.getElementById("queue-list-grid");
+      const fb = document.getElementById("queue-status-feedback");
+      if (!grid) return;
+
+      const filtered = currentQueueFilter === "all"
+        ? queueRowsCache
+        : queueRowsCache.filter((r) => {
+            const st = r.publish_status || "scheduled";
+            return currentQueueFilter === "failed" ? (st === "failed" || st === "error") : st === currentQueueFilter;
+          });
+
+      if (fb) fb.textContent = `${filtered.length} vídeo(s) exibido(s) (filtro: ${currentQueueFilter}).`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<p class="muted">Nenhum vídeo encontrado neste estado.</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((row) => {
+        const errText = row.error_message || row.last_error || "";
+        const isFailed = row.publish_status === "failed" || row.publish_status === "error";
+        const tagsText = Array.isArray(row.hashtags) ? row.hashtags.join(" ") : "";
+        return `
+          <article class="card">
+            <div class="row-flex">
+              ${statusBadgeHtml(row.publish_status)}
+              <span class="muted">Tentativas: ${Number(row.retry_count || 0)}</span>
+            </div>
+            <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(row.optimized_title || "Sem título")}</h3>
+            <div class="muted" style="margin-bottom:8px;word-break:break-all;">Ficheiro: ${escapeHtml(row.video_storage_path || "—")}</div>
+            <div class="meta-grid">
+              <div>Agendado: ${escapeHtml(formatDatePt(row.scheduled_for))}</div>
+              <div>Publicado: ${escapeHtml(formatDatePt(row.published_at))}</div>
+              <div style="grid-column:span 2;">Tags: ${escapeHtml(tagsText || "—")}</div>
+            </div>
+            ${errText ? `<div class="error-box">Erro: ${escapeHtml(errText)}</div>` : ""}
+            <div class="actions" style="margin-top:12px;">
+              ${row.published_url ? `<a href="${escapeHtml(row.published_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Ver post</a>` : ""}
+              ${isFailed ? `<button type="button" class="btn-primary btn-retry-queue" data-id="${escapeHtml(row.id)}">Tentar novamente</button>` : ""}
+              <button type="button" class="btn-danger btn-delete-queue" data-id="${escapeHtml(row.id)}">Remover</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn-retry-queue").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!sb) return;
+          const id = btn.dataset.id;
+          const currentRow = queueRowsCache.find((r) => String(r.id) === String(id));
+          const { error } = await sb
+            .from("video_queue")
+            .update({
+              publish_status: "scheduled",
+              error_message: null,
+              retry_count: Number(currentRow?.retry_count || 0) + 1,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", id);
+          if (fb) fb.textContent = error ? `Erro ao reagendar: ${error.message}` : "Vídeo reagendado para nova tentativa.";
+          await loadQueueStatus();
+        });
+      });
+
+      grid.querySelectorAll(".btn-delete-queue").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!sb) return;
+          const id = btn.dataset.id;
+          const { error } = await sb.from("video_queue").delete().eq("id", id);
+          if (fb) fb.textContent = error ? `Erro ao remover: ${error.message}` : "Item removido da fila.";
+          await loadQueueStatus();
+        });
+      });
+    }
+
+    async function loadQueueStatus() {
+      const fb = document.getElementById("queue-status-feedback");
+      if (!sb) {
+        if (fb) fb.textContent = "Guarde a chave pública em Acesso para consultar video_queue.";
+        return;
+      }
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) {
+        if (fb) fb.textContent = "Inicie sessão em Acesso para ver seus vídeos.";
+        return;
+      }
+
+      if (fb) fb.textContent = "A carregar fila de vídeos...";
+      const { data, error } = await sb
+        .from("video_queue")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(60);
+
+      if (error) {
+        if (fb) fb.innerHTML = `<span class="err">Erro ao ler video_queue: ${escapeHtml(error.message)}</span>`;
+        return;
+      }
+
+      queueRowsCache = data || [];
+      const countBy = (fn) => queueRowsCache.filter(fn).length;
+      document.getElementById("qs-scheduled").textContent = countBy((r) => (r.publish_status || "scheduled") === "scheduled");
+      document.getElementById("qs-processing").textContent = countBy((r) => r.publish_status === "processing");
+      document.getElementById("qs-published").textContent = countBy((r) => r.publish_status === "published");
+      document.getElementById("qs-failed").textContent = countBy((r) => r.publish_status === "failed" || r.publish_status === "error");
+
+      renderQueueList();
+    }
+
+    document.getElementById("btn-refresh-queue").addEventListener("click", loadQueueStatus);
+    document.getElementById("queue-filter-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip[data-qstatus]");
+      if (!chip) return;
+      currentQueueFilter = chip.dataset.qstatus;
+      document.querySelectorAll("#queue-filter-chips .chip").forEach((c) => {
+        c.classList.toggle("active", c === chip);
+      });
+      renderQueueList();
     });
 
     async function loadMetrics() {
@@ -1032,6 +1228,7 @@
     initSupabaseClient(bootstrapKey());
     refreshSession();
     syncAutoMiningCheckbox();
+    loadQueueStatus();
     loadMetrics();
   </script>
 </body>
