@@ -1,0 +1,17 @@
+name: Shopee Daily Mining
+
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-daily-mining:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Supabase daily-mining (all_users)
+        run: |
+          curl -fsS -X POST "https://uanktbuayyihkqtxupep.supabase.co/functions/v1/daily-mining" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -d '{"mode":"all_users","maxPages":3,"limit":50}'
