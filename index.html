@@ -48,7 +48,23 @@
       gap: 12px;
     }
     h1 { margin: 0; font-size: 18px; color: var(--accent); }
-    .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .sub { margin: 0; font-size: 12px; color: var(--muted); }
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .status-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--panel-2);
+    }
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
     .tab-btn {
       border: 1px solid var(--border);
@@ -119,11 +135,7 @@
       text-align: center;
       cursor: pointer;
     }
-    .auth-switch {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
     .mode-btn {
       flex: 1;
       padding: 9px 12px;
@@ -230,16 +242,11 @@
     <div class="wrap header-row">
       <div>
         <h1>Shopee Affiliate Hunter</h1>
-        <p id="auth-status" class="sub">Verificando sessão...</p>
+        <div class="status-line">
+          <p id="auth-status" class="sub">Verificando sessão...</p>
+          <span id="shopee-badge" class="status-pill">Shopee: verificando...</span>
+        </div>
       </div>
-	  <div>
-		<h1>Shopee Affiliate Hunter</h1>
-		<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:2px;">
-			<p id="auth-status" class="sub" style="margin:0;">Verificando sessão...</p>
-			<span id="shopee-badge" class="muted" style="padding:2px 8px;border-radius:999px;border:1px solid #334155;">Shopee: verificando...</span>
-		</div>
-	  </div>
-
       <nav id="nav-tabs">
         <button type="button" class="tab-btn active" data-tab="manual">Busca Manual</button>
         <button type="button" class="tab-btn" data-tab="daily">Diária</button>
@@ -334,16 +341,19 @@
       </div>
     </section>
 
-    <!-- CONTA SHOPEE (ABA EXCLUSIVA) -->
+    <!-- CONTA SHOPEE -->
     <section id="tab-account" class="tab-panel">
       <form id="shopee-account-form" class="card" style="max-width:620px;">
         <div class="row-flex" style="margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16px;">Dados da Conta API Afiliados Shopee</h2>
+          <div>
+            <h2 style="margin:0;font-size:16px;">Dados da Conta API Afiliados Shopee</h2>
+            <p id="shopee-detail" class="muted" style="margin:4px 0 0;">Status ainda não carregado.</p>
+          </div>
           <button type="button" class="inline-link" data-go-tab="auth">Gerenciar login / registro</button>
         </div>
         <div class="field">
           <label for="acc-label">Rótulo da conta</label>
-          <input id="acc-label" type="text" placeholder="Ex.: Zoharis" required />
+          <input id="acc-label" type="text" placeholder="Ex.: Zoharis_shoppe" required />
         </div>
         <div class="field">
           <label for="acc-appid">App ID / Credential</label>
@@ -354,16 +364,15 @@
           <input id="acc-key" type="text" placeholder="Chave exibida na conta" />
         </div>
         <div class="field">
-          <label for="acc-secret">API Secret (opcional — deixe em branco se não possuir)</label>
+          <label for="acc-secret">API Secret / Senha da API (opcional — deixe em branco se usar env)</label>
           <input id="acc-secret" type="password" placeholder="Assinatura SHA256 configurada no backend se vazio" />
         </div>
         <button type="submit" class="btn-primary" style="width:100%;">Salvar &amp; Testar Conexão API</button>
         <p id="shopee-feedback" class="muted" style="margin-top:10px;"></p>
-        <p class="warn" style="margin:8px 0 0;">Sem Secret informado no cliente, a assinatura SHA256 depende de configuração no backend/Edge Function.</p>
       </form>
     </section>
 
-    <!-- ACESSO: LOGIN & REGISTRO (ABA EXCLUSIVA) -->
+    <!-- ACESSO -->
     <section id="tab-auth" class="tab-panel">
       <div class="card" style="max-width:540px;">
         <div class="auth-switch" role="tablist">
@@ -414,9 +423,6 @@
 
         <form id="runtime-key-form">
           <h3 style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">Chave pública do projeto (salva no navegador)</h3>
-          <p class="muted" style="margin:0 0 10px;">
-            Secrets do Supabase (Edge Functions) não ficam acessíveis no navegador. Informe uma vez a chave pública (<code>publishable</code> / <code>anon</code>) ou abra com <code>?sb_key=...</code>.
-          </p>
           <div class="field">
             <input id="runtime-sb-key" type="password" placeholder="sb_publishable_... ou eyJ..." autocomplete="off" />
           </div>
@@ -493,12 +499,6 @@
       document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
       document.getElementById("mode-login").classList.toggle("active", isLogin);
       document.getElementById("mode-signup").classList.toggle("active", !isLogin);
-      document.getElementById("mode-login").setAttribute("aria-selected", String(isLogin));
-      document.getElementById("mode-signup").setAttribute("aria-selected", String(!isLogin));
-    }
-
-    function missingKeyMessage() {
-      return 'Sem chave pública no navegador. Salve em <button type="button" class="inline-link" data-go-tab="auth">Acesso</button> (no rodapé).';
     }
 
     function bindGoTabLinks(container) {
@@ -507,29 +507,91 @@
       });
     }
 
+    function setShopeeBadge(text, color, border) {
+      const badge = document.getElementById("shopee-badge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.style.color = color;
+      badge.style.borderColor = border;
+    }
+
+    async function refreshShopeeStatus(userId) {
+      const detail = document.getElementById("shopee-detail");
+      if (!sb || !userId) {
+        setShopeeBadge("Shopee: desconectada", "#fbbf24", "rgba(251,191,36,0.4)");
+        if (detail) detail.textContent = "Faça login para consultar o status da conta Shopee.";
+        return;
+      }
+      try {
+        const { data: acc, error } = await sb
+          .from("affiliate_accounts")
+          .select("label,status,last_verified_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (error || !acc) {
+          setShopeeBadge("Shopee: não conectada", "#fbbf24", "rgba(251,191,36,0.4)");
+          if (detail) detail.textContent = "Nenhuma conta Shopee vinculada ainda.";
+          return;
+        }
+        if (acc.status === "connected") {
+          setShopeeBadge(`Shopee conectada: ${acc.label}`, "#34d399", "rgba(52,211,153,0.45)");
+          if (detail) detail.textContent = `Conectada (${acc.label}) — última verificação: ${acc.last_verified_at || "recente"}`;
+        } else {
+          setShopeeBadge(`Shopee erro: ${acc.label}`, "#f87171", "rgba(248,113,113,0.45)");
+          if (detail) detail.textContent = `Último teste com falha (${acc.status}) para ${acc.label}.`;
+        }
+      } catch {
+        setShopeeBadge("Shopee: erro ao ler", "#f87171", "rgba(248,113,113,0.45)");
+      }
+    }
+
+    async function refreshSession() {
+      const statusEl = document.getElementById("auth-status");
+      if (!sb) {
+        statusEl.textContent = "Aguardando chave pública na aba Acesso";
+        await refreshShopeeStatus(null);
+        return null;
+      }
+      try {
+        const { data } = await sb.auth.getSession();
+        const user = data.session?.user;
+        if (!user) {
+          statusEl.textContent = "Não autenticado (vá em Acesso)";
+          await refreshShopeeStatus(null);
+          return null;
+        }
+        if (!user.email_confirmed_at) {
+          await sb.auth.signOut().catch(() => {});
+          statusEl.textContent = "E-mail pendente de confirmação";
+          await refreshShopeeStatus(null);
+          return null;
+        }
+        statusEl.textContent = `Conectado: ${user.email}`;
+        await refreshShopeeStatus(user.id);
+        return data.session.access_token;
+      } catch {
+        statusEl.textContent = "Erro ao ler sessão Supabase";
+        await refreshShopeeStatus(null);
+        return null;
+      }
+    }
+
     function renderLoginConfirmationNotice(email, prefixText = "") {
       pendingConfirmationEmail = (email || "").trim();
       setAuthMode("login");
       setTab("auth");
-
       const emailInput = document.getElementById("login-email");
-      if (emailInput && pendingConfirmationEmail) {
-        emailInput.value = pendingConfirmationEmail;
-      }
-
+      if (emailInput && pendingConfirmationEmail) emailInput.value = pendingConfirmationEmail;
       const fb = document.getElementById("login-feedback");
       const safeEmail = escapeHtml(pendingConfirmationEmail);
       const safePrefix = prefixText ? `${escapeHtml(prefixText)} ` : "";
-
       fb.innerHTML = `
-        <div class="warn" style="font-weight:600;">
-          ${safePrefix}Confirme o e-mail enviado para <strong>${safeEmail}</strong> antes de fazer login.
-        </div>
-        <div style="margin-top:6px;">
-          <button type="button" id="btn-resend-confirmation" class="inline-link">Reenviar e-mail de confirmação</button>
-        </div>
+        <div class="warn" style="font-weight:600;">${safePrefix}Confirme o e-mail enviado para <strong>${safeEmail}</strong> antes de fazer login.</div>
+        <div style="margin-top:6px;"><button type="button" id="btn-resend-confirmation" class="inline-link">Reenviar e-mail de confirmação</button></div>
       `;
-
       document.getElementById("btn-resend-confirmation")?.addEventListener("click", async () => {
         if (!sb || !pendingConfirmationEmail) return;
         const redirectTo = getRedirectUrl();
@@ -540,87 +602,15 @@
         });
         fb.innerHTML = error
           ? `<span class="err">Erro ao reenviar: ${escapeHtml(error.message)}</span>`
-          : `<span class="ok">Novo link de confirmação enviado para ${safeEmail}.</span>`;
+          : `<span class="ok">Novo link enviado para ${safeEmail}.</span>`;
       });
     }
 
-    async function refreshSession() {
-      const statusEl = document.getElementById("auth-status");
-      if (!sb) {
-        statusEl.textContent = "Aguardando chave pública na aba Acesso";
-        return null;
-      }
-      try {
-        const { data } = await sb.auth.getSession();
-        const user = data.session?.user;
-        if (!user) {
-          statusEl.textContent = "Não autenticado (vá em Acesso)";
-          return null;
-        }
-        if (!user.email_confirmed_at) {
-          await sb.auth.signOut().catch(() => {});
-          statusEl.textContent = "E-mail pendente de confirmação";
-          return null;
-        }
-        statusEl.textContent = `Conectado: ${user.email}`;
-        return data.session.access_token;
-      } catch {
-        statusEl.textContent = "Erro ao ler sessão Supabase";
-        return null;
-      }
-    }
-	
-	async function refreshShopeeStatus() {
-		const badge = document.getElementById("shopee-badge");
-		if (!badge) return;
-		if (!sb) {
-			badge.textContent = "Shopee: aguardando chave";
-			badge.style.color = "#94a3b8";
-			badge.style.borderColor = "#334155";
-			return;
-		}
-		const { data: sessionData } = await sb.auth.getSession();
-		const user = sessionData?.session?.user;
-		if (!user) {
-			badge.textContent = "Shopee: desconectada";
-			badge.style.color = "#fbbf24";
-			badge.style.borderColor = "rgba(251,191,36,0.4)";
-			return;
-		}
-		const { data: acc, error } = await sb
-			.from("affiliate_accounts")
-			.select("label,status,last_verified_at")
-			.eq("user_id", user.id)
-			.order("created_at", { ascending: false })
-			.limit(1)
-			.maybeSingle();
-
-		if (error || !acc) {
-			badge.textContent = "Shopee: não conectada";
-			badge.style.color = "#fbbf24";
-			badge.style.borderColor = "rgba(251,191,36,0.4)";
-			return;
-		}
-		if (acc.status === "connected") {
-			badge.textContent = `Shopee conectada: ${acc.label}`;
-			badge.style.color = "#34d399";
-			badge.style.borderColor = "rgba(52,211,153,0.45)";
-		} else {
-			badge.textContent = `Shopee erro (${acc.status}): ${acc.label}`;
-			badge.style.color = "#f87171";
-			badge.style.borderColor = "rgba(248,113,113,0.45)";
-		}
-		}
-
-
     document.getElementById("nav-tabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
-      if (!btn) return;
-      setTab(btn.dataset.tab);
+      if (btn) setTab(btn.dataset.tab);
     });
-
     bindGoTabLinks(document);
-
     document.getElementById("mode-login").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("mode-signup").addEventListener("click", () => setAuthMode("signup"));
 
@@ -639,7 +629,7 @@
         return;
       }
       document.getElementById("runtime-sb-key").value = "";
-      fb.textContent = "Chave salva neste navegador. Testando sessão...";
+      fb.textContent = "Chave salva neste navegador.";
       await refreshSession();
       await loadMetrics();
     });
@@ -648,8 +638,7 @@
       localStorage.removeItem(STORAGE_KEY);
       sb = null;
       currentKey = "";
-      document.getElementById("runtime-sb-key").value = "";
-      document.getElementById("runtime-key-feedback").textContent = "Chave removida deste navegador.";
+      document.getElementById("runtime-key-feedback").textContent = "Chave removida.";
       await refreshSession();
     });
 
@@ -657,32 +646,26 @@
       e.preventDefault();
       const fb = document.getElementById("login-feedback");
       if (!sb) {
-        fb.innerHTML = missingKeyMessage();
-        bindGoTabLinks(fb);
+        fb.textContent = "Salve a chave pública na aba Acesso.";
         return;
       }
       const email = document.getElementById("login-email").value.trim();
       const password = document.getElementById("login-password").value;
-
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
-
       if (error) {
-        const msg = (error.message || "").toLowerCase();
-        if (msg.includes("email not confirmed")) {
+        if ((error.message || "").toLowerCase().includes("email not confirmed")) {
           renderLoginConfirmationNotice(email, "Login bloqueado:");
           return;
         }
         fb.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
         return;
       }
-
       if (!data.user?.email_confirmed_at) {
         await sb.auth.signOut().catch(() => {});
         renderLoginConfirmationNotice(email, "Login bloqueado:");
         await refreshSession();
         return;
       }
-
       fb.innerHTML = `<span class="ok">Sessão iniciada!</span>`;
       await refreshSession();
       await loadMetrics();
@@ -693,21 +676,17 @@
       e.preventDefault();
       const fb = document.getElementById("signup-feedback");
       if (!sb) {
-        fb.innerHTML = missingKeyMessage();
-        bindGoTabLinks(fb);
+        fb.textContent = "Salve a chave pública na aba Acesso.";
         return;
       }
-
       const displayName = document.getElementById("signup-name").value.trim();
       const email = document.getElementById("signup-email").value.trim();
       const password = document.getElementById("signup-password").value;
       const confirm = document.getElementById("signup-password-confirm").value;
-
       if (password !== confirm) {
         fb.innerHTML = `<span class="err">As senhas não conferem.</span>`;
         return;
       }
-
       const redirectTo = getRedirectUrl();
       const { error } = await sb.auth.signUp({
         email,
@@ -717,13 +696,10 @@
           data: { display_name: displayName || undefined },
         },
       });
-
       if (error) {
         fb.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
         return;
       }
-
-      // Garante retorno para a tela de login exigindo confirmação de e-mail
       await sb.auth.signOut().catch(() => {});
       document.getElementById("signup-form").reset();
       fb.textContent = "";
@@ -743,8 +719,7 @@
       const fb = document.getElementById("shopee-feedback");
       const token = await refreshSession();
       if (!token) {
-        fb.innerHTML = 'Faça login na aba <button type="button" class="inline-link" data-go-tab="auth">Acesso</button> primeiro.';
-        bindGoTabLinks(fb);
+        fb.textContent = "Faça login na aba Acesso primeiro.";
         return;
       }
       fb.textContent = "Enviando dados da conta para validação...";
@@ -768,6 +743,7 @@
       const code = data.response?.errors?.[0]?.extensions?.code ?? res.status;
       const msg = data.response?.errors?.[0]?.message ?? data.error ?? "verifique App ID e configuração no backend";
       fb.textContent = data.ok ? "Conexão válida! Conta salva." : `Falha na API (${code}): ${msg}`;
+      await refreshSession();
     });
 
     function renderCards(items) {
