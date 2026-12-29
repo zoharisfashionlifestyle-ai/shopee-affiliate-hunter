@@ -284,14 +284,23 @@
 
     <!-- DIÁRIA -->
     <section id="tab-daily" class="tab-panel">
-      <div class="card row-flex">
-        <div>
-          <h2 style="margin:0 0 4px;font-size:16px;">Mineração Diária Automática</h2>
-          <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens guardados em <code>mined_products</code>.</p>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="row-flex">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Mineração Diária Automática</h2>
+            <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens guardados em <code>mined_products</code>.</p>
+          </div>
+          <div class="actions" style="flex:0 0 auto;">
+            <button type="button" id="btn-run-daily" class="btn-primary">Executar daily-mining</button>
+            <button type="button" id="btn-load-saved" class="btn-secondary">Atualizar lista</button>
+          </div>
         </div>
-        <div class="actions" style="flex:0 0 auto;">
-          <button type="button" id="btn-run-daily" class="btn-primary">Executar daily-mining</button>
-          <button type="button" id="btn-load-saved" class="btn-secondary">Atualizar lista</button>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text);font-size:13px;">
+            <input type="checkbox" id="toggle-auto-mining" />
+            Ativar mineração automática diária (cria/remove job no cron)
+          </label>
+          <span id="auto-mining-status" class="muted">Status: a carregar...</span>
         </div>
       </div>
       <p id="daily-feedback" class="muted" style="margin-top:12px;"></p>
@@ -637,6 +646,7 @@
       document.getElementById("runtime-sb-key").value = "";
       fb.textContent = "Chave guardada neste navegador.";
       await refreshSession();
+      await syncAutoMiningCheckbox();
       await loadMetrics();
     });
 
@@ -646,6 +656,7 @@
       currentKey = "";
       document.getElementById("runtime-key-feedback").textContent = "Chave removida.";
       await refreshSession();
+      await syncAutoMiningCheckbox();
     });
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
@@ -674,6 +685,7 @@
       }
       fb.innerHTML = `<span class="ok">Sessão iniciada!</span>`;
       await refreshSession();
+      await syncAutoMiningCheckbox();
       await loadMetrics();
       setTab("account");
     });
@@ -718,6 +730,7 @@
       await sb.auth.signOut();
       document.getElementById("login-feedback").innerHTML = `<span class="muted">Sessão encerrada.</span>`;
       await refreshSession();
+      await syncAutoMiningCheckbox();
     });
 
     document.getElementById("shopee-account-form").addEventListener("submit", async (e) => {
@@ -879,6 +892,58 @@
       renderProductCards(data || [], "daily-grid", "Nenhum item diário guardado ainda.");
     });
 
+    const autoToggle = document.getElementById("toggle-auto-mining");
+    const autoStatus = document.getElementById("auto-mining-status");
+
+    async function syncAutoMiningCheckbox() {
+      if (!sb || !autoToggle || !autoStatus) return;
+      const { data } = await sb.auth.getSession();
+      const user = data.session?.user;
+      if (!user) {
+        autoToggle.checked = false;
+        autoStatus.textContent = "Status: faça login";
+        return;
+      }
+      const { data: acc } = await sb
+        .from("affiliate_accounts")
+        .select("auto_mining_enabled")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const enabled = Boolean(acc?.auto_mining_enabled);
+      autoToggle.checked = enabled;
+      autoStatus.textContent = enabled ? "Status: ativo (cron diário)" : "Status: desativado";
+    }
+
+    autoToggle?.addEventListener("change", async () => {
+      const token = await refreshSession();
+      if (!token) {
+        autoToggle.checked = !autoToggle.checked;
+        autoStatus.textContent = "Faça login em Acesso primeiro.";
+        return;
+      }
+      const desired = autoToggle.checked;
+      autoStatus.textContent = desired ? "A criar job cron..." : "A remover job cron...";
+
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/daily-mining`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: currentKey,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: "set_auto_schedule", enabled: desired, cronExpr: "0 9 * * *" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        autoToggle.checked = !desired;
+        autoStatus.textContent = `Erro: ${data.error || res.status}`;
+        return;
+      }
+      autoStatus.textContent = desired ? "Status: ativo (job criado)" : "Status: desativado (job removido)";
+    });
+
     document.getElementById("queue-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fb = document.getElementById("queue-feedback");
@@ -930,6 +995,7 @@
 
     initSupabaseClient(bootstrapKey());
     refreshSession();
+    syncAutoMiningCheckbox();
     loadMetrics();
   </script>
 </body>
