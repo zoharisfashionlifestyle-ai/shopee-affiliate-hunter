@@ -230,15 +230,6 @@
       cursor: pointer;
       font-size: 12px;
     }
-    pre {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 12px;
-      color: var(--ok);
-      overflow-x: auto;
-    }
     .warn { color: var(--warn); font-size: 12px; }
     .ok { color: var(--ok); font-size: 12px; }
     .err { color: var(--err); font-size: 12px; }
@@ -306,7 +297,6 @@
       <p id="daily-feedback" class="muted" style="margin-top:12px;"></p>
       <div id="daily-grid" class="cards-grid"></div>
     </section>
-
 
     <!-- FLOW & AGENDAR -->
     <section id="tab-queue" class="tab-panel">
@@ -757,21 +747,27 @@
       });
       const data = await res.json().catch(() => ({}));
       const code = data.response?.errors?.[0]?.extensions?.code ?? res.status;
-      const msg = data.response?.errors?.[0]?.message ?? data.error ?? "verifique App ID e configuração no backend";
+      const msg = data.response?.errors?.[0]?.message ?? data.dbError ?? data.error ?? "verifique App ID e configuração no backend";
       fb.textContent = data.ok ? "Ligação válida! Conta guardada." : `Falha na API (${code}): ${msg}`;
       await refreshSession();
     });
 
-    function renderCards(items) {
-      const grid = document.getElementById("results-grid");
+    function renderProductCards(
+      items,
+      gridId = "results-grid",
+      emptyText = "Nenhum produto devolvido para os critérios do PDF."
+    ) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
       if (!items || !items.length) {
-        grid.innerHTML = `<p class="muted">Nenhum produto devolvido para os critérios do PDF.</p>`;
+        grid.innerHTML = `<p class="muted">${escapeHtml(emptyText)}</p>`;
         return;
       }
       grid.innerHTML = items.map((item, idx) => {
         const meta = item.raw_metadata || {};
         const imgUrl = meta.image_url || "";
         const shopName = meta.shop_name || item.source_mode || "";
+        const salesVal = item.sales_count ?? meta.sales ?? item.affiliates_count ?? 0;
         return `
           <article class="card">
             ${imgUrl ? `<img class="product-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" />` : ""}
@@ -784,7 +780,7 @@
               <div>Preço: R$ ${Number(item.price || 0).toFixed(2)}</div>
               <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})</div>
               <div>Nota: ${escapeHtml(item.rating)}</div>
-              <div>Vendas: ${escapeHtml(item.affiliates_count)}</div>
+              <div>Vendas: ${escapeHtml(salesVal)}</div>
             </div>
             <div class="actions">
               <a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir p/ Flow</a>
@@ -832,16 +828,17 @@
         return;
       }
       fb.textContent = `${data.count} produto(s) encontrado(s) para "${data.query}".`;
-      renderCards(data.items || []);
+      renderProductCards(data.items || [], "results-grid");
     });
 
     document.getElementById("btn-run-daily").addEventListener("click", async () => {
-      const out = document.getElementById("daily-output");
+      const fb = document.getElementById("daily-feedback");
       const token = await refreshSession();
       if (!token) {
-        out.textContent = "Inicie sessão em Acesso para executar daily-mining.";
+        fb.textContent = "Inicie sessão em Acesso para executar daily-mining.";
         return;
       }
+      fb.textContent = "A minerar os mais vendidos da Shopee...";
       const res = await fetch(`${SUPABASE_URL}/functions/v1/daily-mining`, {
         method: "POST",
         headers: {
@@ -849,24 +846,37 @@
           apikey: currentKey,
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          price: 129.9, rating: 4.8, salesCount: 420, affiliatesCount: 260,
-          commissionPct: 16, stockAvailable: true, sellerScore: 4.8,
-          videoPotential0to5: 4.5, isRecent48h: true, isHot: true,
-        }),
+        body: JSON.stringify({ maxPages: 3, limit: 50 }),
       });
       const data = await res.json().catch(() => ({}));
-      out.textContent = JSON.stringify(data, null, 2);
+      if (!res.ok) {
+        fb.textContent = `Erro: ${data.error || res.status}`;
+        return;
+      }
+      const items = data.items || [];
+      fb.textContent = `${items.length} produto(s) aprovado(s) (varridos: ${data.scanned_nodes ?? items.length}).`;
+      renderProductCards(items, "daily-grid", "Nenhum mais vendido passou nos critérios rígidos do PDF.");
     });
 
     document.getElementById("btn-load-saved").addEventListener("click", async () => {
-      const out = document.getElementById("daily-output");
+      const fb = document.getElementById("daily-feedback");
       if (!sb) {
-        out.textContent = "Guarde a chave pública em Acesso para consultar mined_products.";
+        fb.textContent = "Guarde a chave pública em Acesso para consultar mined_products.";
         return;
       }
-      const { data, error } = await sb.from("mined_products").select("*").order("created_at", { ascending: false }).limit(24);
-      out.textContent = error ? error.message : JSON.stringify(data, null, 2);
+      fb.textContent = "A carregar itens guardados...";
+      const { data, error } = await sb
+        .from("mined_products")
+        .select("*")
+        .eq("run_type", "daily_auto")
+        .order("created_at", { ascending: false })
+        .limit(24);
+      if (error) {
+        fb.textContent = `Erro: ${error.message}`;
+        return;
+      }
+      fb.textContent = `${data?.length ?? 0} item(ns) diário(s) guardado(s).`;
+      renderProductCards(data || [], "daily-grid", "Nenhum item diário guardado ainda.");
     });
 
     document.getElementById("queue-form").addEventListener("submit", async (e) => {
