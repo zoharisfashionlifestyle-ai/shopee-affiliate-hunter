@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shopee Affiliate Hunter</title>
+  <title>Shopee Product Hunter</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -20,245 +20,63 @@
       --err: #f87171;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(2, 6, 23, 0.92);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-    }
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 16px;
-    }
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(2, 6, 23, 0.92); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 14px 16px; }
+    .header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     h1 { margin: 0; font-size: 18px; color: var(--accent); }
     .sub { margin: 0; font-size: 12px; color: var(--muted); }
-    .status-line {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 4px;
-    }
-    .status-pill {
-      padding: 2px 9px;
-      border-radius: 999px;
-      border: 1px solid #334155;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--panel-2);
-    }
+    .status-line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+    .status-pill { padding: 2px 9px; border-radius: 999px; border: 1px solid #334155; font-size: 11px; font-weight: 600; color: var(--muted); background: var(--panel-2); }
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: #cbd5e1;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #090d16;
-      border-color: var(--accent);
-    }
+    .tab-btn { border: 1px solid var(--border); background: var(--panel); color: #cbd5e1; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #090d16; border-color: var(--accent); }
     main.wrap { padding-top: 24px; padding-bottom: 48px; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .grid-search {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-    }
-    @media (max-width: 900px) {
-      .grid-search { grid-template-columns: 1fr 1fr; }
-      .grid-search > button { grid-column: span 2; }
-    }
-    @media (max-width: 600px) {
-      .grid-search { grid-template-columns: 1fr; }
-      .grid-search > button { grid-column: span 1; }
-    }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .grid-search { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; align-items: end; }
+    .grid-calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid-search { grid-template-columns: 1fr 1fr; } .grid-search > button { grid-column: span 2; } }
+    @media (max-width: 600px) { .grid-search { grid-template-columns: 1fr; } .grid-search > button { grid-column: span 1; } }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     input, select, button, a.btn-secondary { font: inherit; }
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="datetime-local"],
-    select {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="datetime-local"], select {
+      width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 14px;
     }
-    .btn-primary {
-      background: var(--accent);
-      color: #090d16;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .btn-primary { background: var(--accent); color: #090d16; border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12px;
-      text-decoration: none;
-      text-align: center;
-      cursor: pointer;
-    }
-    .btn-danger {
-      background: rgba(248, 113, 113, 0.14);
-      color: var(--err);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid #334155; border-radius: 10px; padding: 9px 12px; font-size: 12px; text-decoration: none; text-align: center; cursor: pointer; }
+    .btn-danger { background: rgba(248, 113, 113, 0.14); color: var(--err); border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .auth-switch { display: flex; gap: 8px; margin-bottom: 14px; }
-    .mode-btn {
-      flex: 1;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #334155;
-      background: var(--panel-2);
-      color: #cbd5e1;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: rgba(249, 115, 22, 0.16);
-      border-color: var(--accent);
-      color: var(--accent-hover);
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .chip {
-      background: var(--panel-2);
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .mode-btn { flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid #334155; background: var(--panel-2); color: #cbd5e1; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .mode-btn.active { background: rgba(249, 115, 22, 0.16); border-color: var(--accent); color: var(--accent-hover); }
+    .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .chip { background: var(--panel-2); color: #e2e8f0; border: 1px solid #334155; border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; }
     .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent-hover); }
     .rules-note { margin-left: auto; font-size: 11px; color: var(--muted); }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-    .product-thumb {
-      width: 100%;
-      height: 170px;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-    }
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--ok);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 14px; margin-top: 14px; }
+    .product-thumb { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; background: var(--panel-2); border: 1px solid var(--border); }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .badge { display: inline-block; background: rgba(52, 211, 153, 0.14); color: var(--ok); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
     .badge-warn { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
     .badge-err { background: rgba(248, 113, 113, 0.16); color: var(--err); }
     .badge-info { background: rgba(96, 165, 250, 0.16); color: #93c5fd; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin: 10px 0 14px;
-    }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; color: #cbd5e1; margin: 10px 0 10px; }
+    .breakdown { font-size: 11px; color: var(--muted); background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 12px; line-height: 1.45; }
+    .attention-box { margin-top: 8px; margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); color: var(--warn); font-size: 11px; line-height: 1.4; }
     .actions { display: flex; gap: 8px; }
     .actions > * { flex: 1; }
-    .ai-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 12px;
-      margin: 12px 0;
-    }
+    .ai-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 12px; margin: 12px 0; }
     .ai-box label { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--ok); font-weight: 600; }
     .ai-box label.off { color: #64748b; font-weight: 400; }
     .field { margin-bottom: 12px; }
-    .row-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
-    .inline-link {
-      background: none;
-      border: none;
-      padding: 0;
-      color: var(--accent-hover);
-      text-decoration: underline;
-      cursor: pointer;
-      font-size: 12px;
-    }
-    .error-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(248, 113, 113, 0.1);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: var(--err);
-      font-size: 12px;
-      word-break: break-word;
-    }
+    .row-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+    .inline-link { background: none; border: none; padding: 0; color: var(--accent-hover); text-decoration: underline; cursor: pointer; font-size: 12px; }
+    .error-box { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.35); color: var(--err); font-size: 12px; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 12px; }
     .warn { color: var(--warn); font-size: 12px; }
     .ok { color: var(--ok); font-size: 12px; }
     .err { color: var(--err); font-size: 12px; }
@@ -270,18 +88,20 @@
   <header>
     <div class="wrap header-row">
       <div>
-        <h1>Shopee Affiliate Hunter</h1>
+        <h1>Shopee Product Hunter</h1>
         <div class="status-line">
-          <p id="auth-status" class="sub">A verificar sessão...</p>
-          <span id="shopee-badge" class="status-pill">Shopee: a verificar...</span>
+          <p id="auth-status" class="sub">Verificando sessão...</p>
+          <span id="shopee-badge" class="status-pill">Shopee: verificando...</span>
         </div>
       </div>
       <nav id="nav-tabs">
-        <button type="button" class="tab-btn active" data-tab="manual">Busca Manual</button>
+        <button type="button" class="tab-btn active" data-tab="manual">Garimpo</button>
+        <button type="button" class="tab-btn" data-tab="calc">Calculadora</button>
+        <button type="button" class="tab-btn" data-tab="ranking">Ranking</button>
         <button type="button" class="tab-btn" data-tab="daily">Diária</button>
         <button type="button" class="tab-btn" data-tab="queue">Flow &amp; Agendar</button>
         <button type="button" class="tab-btn" data-tab="status">Fila / Status</button>
-        <button type="button" class="tab-btn" data-tab="metrics">Desempenho</button>
+        <button type="button" class="tab-btn" data-tab="metrics">Resultados</button>
         <button type="button" class="tab-btn" data-tab="account">Conta Shopee</button>
         <button type="button" class="tab-btn" data-tab="auth">Acesso</button>
       </nav>
@@ -289,13 +109,13 @@
   </header>
 
   <main class="wrap">
-    <!-- BUSCA MANUAL -->
+    <!-- GARIMPO -->
     <section id="tab-manual" class="tab-panel active">
       <form id="manual-form" class="card">
         <div class="grid-search">
           <div>
-            <label for="query-input">Produto ou nicho (ex.: piscina, material escolar)</label>
-            <input id="query-input" type="text" value="material escolar" required />
+            <label for="query-input">Produto, problema ou nicho (ex.: aparador, organizador, piscina)</label>
+            <input id="query-input" type="text" value="organizador" required />
           </div>
           <div>
             <label for="competition-select">Concorrência</label>
@@ -315,23 +135,80 @@
               <option value="high">Ticket Alto (&gt; R$ 1000 • comissão extra)</option>
             </select>
           </div>
-          <button type="submit" class="btn-primary">Buscar &amp; Pontuar</button>
+          <button type="submit" class="btn-primary">Garimpar &amp; Pontuar</button>
         </div>
         <div class="chips">
-          <span class="muted">Sugestões (+30/60d):</span>
-          <button type="button" class="chip" data-term="piscina">piscina</button>
-          <button type="button" class="chip" data-term="material escolar">material escolar</button>
-          <button type="button" class="chip" data-term="viagem">viagem</button>
-          <button type="button" class="chip" data-term="organizador cozinha">organizador cozinha</button>
+          <span class="muted">Sugestões do método:</span>
+          <button type="button" class="chip" data-term="aparador">aparador</button>
+          <button type="button" class="chip" data-term="organizador">organizador</button>
+          <button type="button" class="chip" data-term="sapateira">sapateira</button>
+          <button type="button" class="chip" data-term="painel tv">painel tv</button>
           <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;cursor:pointer;color:#cbd5e1;font-size:12px;">
             <input type="checkbox" id="show-all-catalog" />
             Catálogo completo da API (sem cortar)
           </label>
-          <span class="rules-note">Base: nota ≥ 4,5 • comissão ≥ 8% (ticket alto: comissão extra &gt; 0%)</span>
+          <span class="rules-note">Peso 0–100: Priorizar ≥ 80 • Testar 65–79 • Moderada 50–64</span>
         </div>
       </form>
       <p id="manual-feedback" class="muted" style="margin-top:12px;"></p>
       <div id="results-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section id="tab-calc" class="tab-panel">
+      <div class="card" style="max-width:860px;">
+        <h2 style="margin:0 0 6px;font-size:16px;">Calculadora de Oportunidades (0–100)</h2>
+        <p class="muted" style="margin:0 0 14px;">Fórmula: (nota_0_a_5 ÷ 5) × peso. Atenção não descarta automaticamente; a classificação final define a ação.</p>
+        <div class="grid-calc">
+          <div><label for="c-sales">Vendas</label><input id="c-sales" type="number" value="320" min="0" /></div>
+          <div><label for="c-aff">Afiliados (proxy/manual)</label><input id="c-aff" type="number" value="213" min="0" /></div>
+          <div><label for="c-price">Preço (R$)</label><input id="c-price" type="number" value="669.90" step="0.01" min="0" /></div>
+          <div><label for="c-comm">Comissão (%)</label><input id="c-comm" type="number" value="14" step="0.1" min="0" /></div>
+          <div><label for="c-rating">Nota (0 a 5)</label><input id="c-rating" type="number" value="4.9" step="0.1" min="0" max="5" /></div>
+          <div><label for="c-video">Potencial de vídeo (0–5)</label><input id="c-video" type="number" value="4.5" step="0.5" min="0" max="5" /></div>
+          <div><label for="c-seller">Confiabilidade loja (0–5)</label><input id="c-seller" type="number" value="4.5" step="0.5" min="0" max="5" /></div>
+        </div>
+        <div class="row-flex" style="margin-top:16px;">
+          <div>
+            <span class="badge" id="calc-badge">Score 0/100 • Baixa prioridade</span>
+            <span class="badge badge-info" id="calc-strategy" style="margin-left:8px;">Monitorar • Acompanhar sinais</span>
+            <span class="muted" id="calc-index" style="margin-left:10px;">Índice vendas/afiliados: 0% • Comissão: R$ 0,00</span>
+          </div>
+          <button type="button" id="btn-calc-run" class="btn-primary">Calcular</button>
+        </div>
+        <div class="attention-box" id="calc-attention" style="display:none;"></div>
+        <div class="breakdown" id="calc-breakdown" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- RANKING -->
+    <section id="tab-ranking" class="tab-panel">
+      <div class="card">
+        <div class="row-flex" style="margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:16px;">Ranking de Oportunidades (Banco Salvo)</h2>
+            <p class="muted" style="margin:0;">Produtos ordenados por Opportunity Score em <code>mined_products</code>.</p>
+          </div>
+          <button type="button" id="btn-refresh-ranking" class="btn-primary">Atualizar ranking</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Estratégia</th>
+                <th>Preço</th>
+                <th>Comissão R$</th>
+                <th>Vendas</th>
+                <th>Afiliados (proxy)</th>
+                <th>Score</th>
+                <th>Decisão</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- DIÁRIA -->
@@ -340,7 +217,7 @@
         <div class="row-flex">
           <div>
             <h2 style="margin:0 0 4px;font-size:16px;">Mineração Diária Automática</h2>
-            <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens guardados em <code>mined_products</code>.</p>
+            <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens salvos em <code>mined_products</code>.</p>
           </div>
           <div class="actions" style="flex:0 0 auto;">
             <button type="button" id="btn-run-daily" class="btn-primary">Executar daily-mining</button>
@@ -352,7 +229,7 @@
             <input type="checkbox" id="toggle-auto-mining" />
             Ativar mineração automática diária (cria/remove job no cron)
           </label>
-          <span id="auto-mining-status" class="muted">Status: a carregar...</span>
+          <span id="auto-mining-status" class="muted">Status: carregando...</span>
         </div>
       </div>
       <p id="daily-feedback" class="muted" style="margin-top:12px;"></p>
@@ -366,29 +243,17 @@
         <p id="linked-product" class="warn">Nenhum produto selecionado ainda.</p>
         <input id="product-url" type="hidden" />
         <input id="product-id" type="hidden" />
-        <div class="field">
-          <label for="video-file">Ficheiro de vídeo (MP4/MOV)</label>
-          <input id="video-file" type="file" accept="video/mp4,video/quicktime" />
-        </div>
-        <div class="field">
-          <label for="video-title">Título otimizado</label>
-          <input id="video-title" type="text" required />
-        </div>
-        <div class="field">
-          <label for="video-hashtags">Hashtags principais</label>
-          <input id="video-hashtags" type="text" value="#shopeebrasil #achadinhosshopee #viral" />
-        </div>
-        <div class="field">
-          <label for="video-schedule">Data e hora do agendamento</label>
-          <input id="video-schedule" type="datetime-local" required />
-        </div>
+        <div class="field"><label for="video-file">Arquivo de vídeo (MP4/MOV)</label><input id="video-file" type="file" accept="video/mp4,video/quicktime" /></div>
+        <div class="field"><label for="video-title">Título otimizado</label><input id="video-title" type="text" required /></div>
+        <div class="field"><label for="video-hashtags">Hashtags principais</label><input id="video-hashtags" type="text" value="#shopeebrasil #achadinhosshopee #viral" /></div>
+        <div class="field"><label for="video-schedule">Data e hora do agendamento</label><input id="video-schedule" type="datetime-local" required /></div>
         <div class="ai-box">
           <label><input type="checkbox" checked disabled /> Conteúdo feito por IA (obrigatório / bloqueado)</label>
           <label class="off"><input type="checkbox" disabled /> Patrocinado / Publi (desmarcado)</label>
           <label class="off"><input type="checkbox" disabled /> Parceria paga (desmarcado)</label>
           <label class="off"><input type="checkbox" disabled /> Outras marcações (desmarcadas)</label>
         </div>
-        <button type="submit" class="btn-primary">Guardar na Fila &amp; Agendar</button>
+        <button type="submit" class="btn-primary">Salvar na Fila &amp; Agendar</button>
         <p id="queue-feedback" class="ok" style="margin-top:10px;"></p>
       </form>
     </section>
@@ -399,7 +264,7 @@
         <div class="row-flex">
           <div>
             <h2 style="margin:0 0 4px;font-size:16px;">Acompanhamento de Publicação</h2>
-            <p class="muted" style="margin:0;">Veja vídeos agendados, publicados, em processamento ou com erro em <code>video_queue</code>.</p>
+            <p class="muted" style="margin:0;">Status reais gravados em <code>video_queue</code>.</p>
           </div>
           <button type="button" id="btn-refresh-queue" class="btn-primary">Atualizar fila</button>
         </div>
@@ -411,25 +276,27 @@
           <button type="button" class="chip" data-qstatus="failed">Com erro</button>
         </div>
       </div>
-
       <div class="metrics-grid" style="margin-bottom:14px;">
         <div class="card"><div class="muted">Agendados</div><div id="qs-scheduled" style="font-size:24px;font-weight:700;margin-top:6px;color:var(--warn);">0</div></div>
         <div class="card"><div class="muted">Publicando</div><div id="qs-processing" style="font-size:24px;font-weight:700;margin-top:6px;color:#93c5fd;">0</div></div>
         <div class="card"><div class="muted">Publicados</div><div id="qs-published" style="font-size:24px;font-weight:700;margin-top:6px;color:var(--ok);">0</div></div>
         <div class="card"><div class="muted">Com erro</div><div id="qs-failed" style="font-size:24px;font-weight:700;margin-top:6px;color:var(--err);">0</div></div>
       </div>
-
       <p id="queue-status-feedback" class="muted"></p>
       <div id="queue-list-grid" class="cards-grid"></div>
     </section>
 
-    <!-- DESEMPENHO -->
+    <!-- RESULTADOS -->
     <section id="tab-metrics" class="tab-panel">
       <div class="metrics-grid">
         <div class="card"><div class="muted">Visualizações</div><div id="m-views" style="font-size:26px;font-weight:700;margin-top:6px;">0</div></div>
         <div class="card"><div class="muted">Cliques</div><div id="m-clicks" style="font-size:26px;font-weight:700;margin-top:6px;">0</div></div>
         <div class="card"><div class="muted">Pedidos</div><div id="m-orders" style="font-size:26px;font-weight:700;margin-top:6px;">0</div></div>
         <div class="card"><div class="muted">Comissão Estimada</div><div id="m-comm" style="font-size:26px;font-weight:700;margin-top:6px;">R$ 0,00</div></div>
+        <div class="card"><div class="muted">CTR (Cliques/Views)</div><div id="m-ctr" style="font-size:26px;font-weight:700;margin-top:6px;">0,0%</div></div>
+        <div class="card"><div class="muted">Conversão (Pedidos/Cliques)</div><div id="m-conv" style="font-size:26px;font-weight:700;margin-top:6px;">0,0%</div></div>
+        <div class="card"><div class="muted">Comissão / Clique</div><div id="m-cpc" style="font-size:26px;font-weight:700;margin-top:6px;">R$ 0,00</div></div>
+        <div class="card"><div class="muted">Decisão (PDF)</div><div id="m-status" style="font-size:20px;font-weight:700;margin-top:8px;color:var(--warn);">Testar</div></div>
       </div>
     </section>
 
@@ -441,25 +308,13 @@
             <h2 style="margin:0;font-size:16px;">Dados da Conta API Afiliados Shopee</h2>
             <p id="shopee-detail" class="muted" style="margin:4px 0 0;">Estado ainda não carregado.</p>
           </div>
-          <button type="button" class="inline-link" data-go-tab="auth">Gerir login / registo</button>
+          <button type="button" class="inline-link" data-go-tab="auth">Gerenciar login / cadastro</button>
         </div>
-        <div class="field">
-          <label for="acc-label">Etiqueta da conta</label>
-          <input id="acc-label" type="text" placeholder="Ex.: Zoharis_shoppe" required />
-        </div>
-        <div class="field">
-          <label for="acc-appid">App ID / Credential</label>
-          <input id="acc-appid" type="text" placeholder="Ex.: 18368280984" required />
-        </div>
-        <div class="field">
-          <label for="acc-key">Chave / Token da conta (opcional)</label>
-          <input id="acc-key" type="text" placeholder="Chave exibida na conta" />
-        </div>
-        <div class="field">
-          <label for="acc-secret">API Secret / Senha da API (opcional — deixe em branco se usar env)</label>
-          <input id="acc-secret" type="password" placeholder="Assinatura SHA256 configurada no backend se vazio" />
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Guardar &amp; Testar Ligação API</button>
+        <div class="field"><label for="acc-label">Rótulo da conta</label><input id="acc-label" type="text" placeholder="Ex.: Zoharis_shoppe" required /></div>
+        <div class="field"><label for="acc-appid">App ID / Credential</label><input id="acc-appid" type="text" placeholder="Ex.: 18368280984" required /></div>
+        <div class="field"><label for="acc-key">Chave / Token da conta (opcional)</label><input id="acc-key" type="text" /></div>
+        <div class="field"><label for="acc-secret">API Secret (opcional se usar env)</label><input id="acc-secret" type="password" /></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Salvar &amp; Testar Conexão API</button>
         <p id="shopee-feedback" class="muted" style="margin-top:10px;"></p>
       </form>
     </section>
@@ -471,57 +326,26 @@
           <button type="button" id="mode-login" class="mode-btn active" role="tab" aria-selected="true">Entrar</button>
           <button type="button" id="mode-signup" class="mode-btn" role="tab" aria-selected="false">Criar conta</button>
         </div>
-
         <form id="login-form">
           <h2 style="margin:0 0 12px;font-size:16px;">Login Supabase Auth</h2>
-          <div class="field">
-            <label for="login-email">E-mail</label>
-            <input id="login-email" type="email" placeholder="seu@email.com" required />
-          </div>
-          <div class="field">
-            <label for="login-password">Palavra-passe</label>
-            <input id="login-password" type="password" placeholder="A sua palavra-passe" required />
-          </div>
-          <div class="actions">
-            <button type="submit" class="btn-primary">Entrar</button>
-            <button type="button" id="btn-logout" class="btn-secondary">Sair</button>
-          </div>
+          <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" required /></div>
+          <div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" required /></div>
+          <div class="actions"><button type="submit" class="btn-primary">Entrar</button><button type="button" id="btn-logout" class="btn-secondary">Sair</button></div>
           <div id="login-feedback" class="muted" style="margin-top:10px;"></div>
         </form>
-
         <form id="signup-form" style="display:none;">
-          <h2 style="margin:0 0 12px;font-size:16px;">Registar nova conta</h2>
-          <div class="field">
-            <label for="signup-name">Nome ou marca (opcional)</label>
-            <input id="signup-name" type="text" placeholder="Ex.: Loja Zoharis" />
-          </div>
-          <div class="field">
-            <label for="signup-email">E-mail</label>
-            <input id="signup-email" type="email" placeholder="seu@email.com" required />
-          </div>
-          <div class="field">
-            <label for="signup-password">Palavra-passe (mín. 6 caracteres)</label>
-            <input id="signup-password" type="password" minlength="6" placeholder="Crie uma palavra-passe" required />
-          </div>
-          <div class="field">
-            <label for="signup-password-confirm">Confirmar palavra-passe</label>
-            <input id="signup-password-confirm" type="password" minlength="6" placeholder="Repita a palavra-passe" required />
-          </div>
+          <h2 style="margin:0 0 12px;font-size:16px;">Cadastrar nova conta</h2>
+          <div class="field"><label for="signup-email">E-mail</label><input id="signup-email" type="email" required /></div>
+          <div class="field"><label for="signup-password">Senha (mín. 6 caracteres)</label><input id="signup-password" type="password" minlength="6" required /></div>
+          <div class="field"><label for="signup-password-confirm">Confirmar senha</label><input id="signup-password-confirm" type="password" minlength="6" required /></div>
           <button type="submit" class="btn-primary" style="width:100%;">Criar conta no Supabase</button>
           <div id="signup-feedback" class="muted" style="margin-top:10px;"></div>
         </form>
-
         <hr class="divider" />
-
         <form id="runtime-key-form">
-          <h3 style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">Chave pública do projeto (guardada no navegador)</h3>
-          <div class="field">
-            <input id="runtime-sb-key" type="password" placeholder="sb_publishable_... ou eyJ..." autocomplete="off" />
-          </div>
-          <div class="actions">
-            <button type="submit" class="btn-secondary">Guardar chave no navegador</button>
-            <button type="button" id="btn-clear-key" class="btn-secondary">Limpar</button>
-          </div>
+          <h3 style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">Chave pública do projeto (salva no navegador)</h3>
+          <div class="field"><input id="runtime-sb-key" type="password" placeholder="sb_publishable_... ou eyJ..." autocomplete="off" /></div>
+          <div class="actions"><button type="submit" class="btn-secondary">Salvar chave</button><button type="button" id="btn-clear-key" class="btn-secondary">Limpar</button></div>
           <p id="runtime-key-feedback" class="muted" style="margin-top:8px;"></p>
         </form>
       </div>
@@ -531,42 +355,19 @@
   <script>
     const SUPABASE_URL = "https://uanktbuayyihkqtxupep.supabase.co";
     const STORAGE_KEY = "shopee_hunter_sb_key";
-
     let currentKey = "";
     let sb = null;
-    let pendingConfirmationEmail = "";
     let currentQueueFilter = "all";
     let queueRowsCache = [];
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function formatDatePt(iso) {
-      if (!iso) return "—";
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return String(iso);
-      return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-    }
-
-    function getRedirectUrl() {
-      return window.location.origin.startsWith("http")
-        ? window.location.origin + window.location.pathname
-        : undefined;
-    }
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
+    const wPts = (g, w) => (Math.max(0, Math.min(5, g)) / 5) * w;
 
     function bootstrapKey() {
       const url = new URL(window.location.href);
-      const fromQuery = url.searchParams.get("sb_key");
-      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      const fromHash = hashParams.get("sb_key");
-      const key = (fromQuery || fromHash || localStorage.getItem(STORAGE_KEY) || "").trim();
-
-      if (fromQuery || fromHash) {
+      const key = (url.searchParams.get("sb_key") || localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (url.searchParams.has("sb_key")) {
         if (key) localStorage.setItem(STORAGE_KEY, key);
         url.searchParams.delete("sb_key");
         window.history.replaceState({}, "", url.pathname + url.search);
@@ -576,23 +377,18 @@
 
     function initSupabaseClient(key) {
       currentKey = (key || "").trim();
-      if (!currentKey || currentKey.startsWith("COLE_SUA_") || !window.supabase?.createClient) {
-        sb = null;
-        return null;
-      }
+      if (!currentKey || !window.supabase?.createClient) { sb = null; return null; }
       localStorage.setItem(STORAGE_KEY, currentKey);
       sb = window.supabase.createClient(SUPABASE_URL, currentKey);
       return sb;
     }
 
     function setTab(name) {
-      document.querySelectorAll(".tab-panel").forEach((panel) => {
-        panel.classList.toggle("active", panel.id === "tab-" + name);
-      });
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === name);
-      });
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      if (name === "ranking") loadRanking();
       if (name === "status") loadQueueStatus();
+      if (name === "metrics") loadMetrics();
     }
 
     function setAuthMode(mode) {
@@ -603,488 +399,314 @@
       document.getElementById("mode-signup").classList.toggle("active", !isLogin);
     }
 
-    function bindGoTabLinks(container) {
-      container?.querySelectorAll("[data-go-tab]").forEach((el) => {
-        el.addEventListener("click", () => setTab(el.dataset.goTab));
-      });
-    }
-
-    function setShopeeBadge(text, color, border) {
-      const badge = document.getElementById("shopee-badge");
-      if (!badge) return;
-      badge.textContent = text;
-      badge.style.color = color;
-      badge.style.borderColor = border;
-    }
-
-    async function refreshShopeeStatus(userId) {
-      const detail = document.getElementById("shopee-detail");
-      if (!sb || !userId) {
-        setShopeeBadge("Shopee: desligada", "#fbbf24", "rgba(251,191,36,0.4)");
-        if (detail) detail.textContent = "Inicie sessão para consultar o estado da conta Shopee.";
-        return;
-      }
-      try {
-        const { data: acc, error } = await sb
-          .from("affiliate_accounts")
-          .select("label,status,last_verified_at")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (error) {
-          setShopeeBadge("Shopee: erro permissão", "#f87171", "rgba(248,113,113,0.45)");
-          if (detail) detail.textContent = `Erro ao ler affiliate_accounts: ${error.message}`;
-          return;
-        }
-        if (!acc) {
-          setShopeeBadge("Shopee: não ligada", "#fbbf24", "rgba(251,191,36,0.4)");
-          if (detail) detail.textContent = "Nenhuma conta Shopee associada ainda.";
-          return;
-        }
-        if (acc.status === "connected") {
-          setShopeeBadge(`Shopee ligada: ${acc.label}`, "#34d399", "rgba(52,211,153,0.45)");
-          if (detail) detail.textContent = `Ligada (${acc.label}) — última verificação: ${acc.last_verified_at || "recente"}`;
-        } else {
-          setShopeeBadge(`Shopee erro: ${acc.label}`, "#f87171", "rgba(248,113,113,0.45)");
-          if (detail) detail.textContent = `Último teste com falha (${acc.status}) para ${acc.label}.`;
-        }
-      } catch {
-        setShopeeBadge("Shopee: erro ao ler", "#f87171", "rgba(248,113,113,0.45)");
-      }
-    }
-
     async function refreshSession() {
       const statusEl = document.getElementById("auth-status");
-      if (!sb) {
-        statusEl.textContent = "A aguardar chave pública em Acesso";
-        await refreshShopeeStatus(null);
-        return null;
+      const badge = document.getElementById("shopee-badge");
+      if (!sb) { statusEl.textContent = "Aguardando chave pública em Acesso"; return null; }
+      const { data } = await sb.auth.getSession();
+      const user = data.session?.user;
+      if (!user || !user.email_confirmed_at) { statusEl.textContent = "Não autenticado"; return null; }
+      statusEl.textContent = `Conectado: ${user.email}`;
+      const { data: acc } = await sb.from("affiliate_accounts").select("label,status,last_verified_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (acc?.status === "connected") {
+        badge.textContent = `Shopee conectada: ${acc.label}`;
+        badge.style.color = "#34d399";
+        document.getElementById("shopee-detail").textContent = `Conectada (${acc.label}) — ${fmtDate(acc.last_verified_at)}`;
+      } else {
+        badge.textContent = "Shopee: não conectada";
+        badge.style.color = "#fbbf24";
       }
-      try {
-        const { data } = await sb.auth.getSession();
-        const user = data.session?.user;
-        if (!user) {
-          statusEl.textContent = "Não autenticado (vá a Acesso)";
-          await refreshShopeeStatus(null);
-          return null;
-        }
-        if (!user.email_confirmed_at) {
-          await sb.auth.signOut().catch(() => {});
-          statusEl.textContent = "E-mail pendente de confirmação";
-          await refreshShopeeStatus(null);
-          return null;
-        }
-        statusEl.textContent = `Ligado: ${user.email}`;
-        await refreshShopeeStatus(user.id);
-        return data.session.access_token;
-      } catch {
-        statusEl.textContent = "Erro ao ler sessão Supabase";
-        await refreshShopeeStatus(null);
-        return null;
-      }
+      return data.session.access_token;
     }
 
-    function renderLoginConfirmationNotice(email, prefixText = "") {
-      pendingConfirmationEmail = (email || "").trim();
-      setAuthMode("login");
-      setTab("auth");
-      const emailInput = document.getElementById("login-email");
-      if (emailInput && pendingConfirmationEmail) emailInput.value = pendingConfirmationEmail;
-      const fb = document.getElementById("login-feedback");
-      const safeEmail = escapeHtml(pendingConfirmationEmail);
-      const safePrefix = prefixText ? `${escapeHtml(prefixText)} ` : "";
-      fb.innerHTML = `
-        <div class="warn" style="font-weight:600;">${safePrefix}Confirme o e-mail enviado para <strong>${safeEmail}</strong> antes de iniciar sessão.</div>
-        <div style="margin-top:6px;"><button type="button" id="btn-resend-confirmation" class="inline-link">Reenviar e-mail de confirmação</button></div>
-      `;
-      document.getElementById("btn-resend-confirmation")?.addEventListener("click", async () => {
-        if (!sb || !pendingConfirmationEmail) return;
-        const redirectTo = getRedirectUrl();
-        const { error } = await sb.auth.resend({
-          type: "signup",
-          email: pendingConfirmationEmail,
-          options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
-        });
-        fb.innerHTML = error
-          ? `<span class="err">Erro ao reenviar: ${escapeHtml(error.message)}</span>`
-          : `<span class="ok">Nova ligação enviada para ${safeEmail}.</span>`;
-      });
+    function classifyLocalStrategy(sales, aff, commPct) {
+      if (aff <= 500 && sales >= 100) return { category: "Oportunidade", action: "Entrar primeiro" };
+      if (sales >= 1000 && aff > 1000) return { category: "Demanda comprovada", action: "Competir com vídeos melhores" };
+      if (commPct >= 15 && sales >= 20) return { category: "Comissão agressiva", action: "Testar e validar" };
+      return { category: "Monitorar", action: "Acompanhar sinais" };
     }
 
-    document.getElementById("nav-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab-btn");
-      if (btn) setTab(btn.dataset.tab);
-    });
-    bindGoTabLinks(document);
+    function calcScore() {
+      const sales = Number(document.getElementById("c-sales").value || 0);
+      const aff = Number(document.getElementById("c-aff").value || 0);
+      const price = Number(document.getElementById("c-price").value || 0);
+      const commPct = Number(document.getElementById("c-comm").value || 0);
+      const rating = Number(document.getElementById("c-rating").value || 0);
+      const gVideo = Number(document.getElementById("c-video").value || 0);
+      const gSeller = Number(document.getElementById("c-seller").value || 0);
+
+      const commBrl = (price * commPct) / 100;
+      const gDemand = sales >= 1000 ? 5 : sales >= 500 ? 4 : sales >= 200 ? 3 : sales >= 100 ? 2 : sales >= 20 ? 1 : 0;
+      const gComp = aff <= 500 && sales >= 100 ? 5 : aff <= 1000 ? 3.5 : aff <= 5000 ? 2.5 : 1.5;
+      const gComm = commBrl >= 50 ? 5 : commBrl >= 25 ? 4 : commBrl >= 15 ? 3 : commBrl >= 8 ? 2 : 1;
+      const gQual = rating >= 4.8 ? 5 : rating >= 4.7 ? 4.5 : rating >= 4.5 ? 3.5 : rating >= 4.4 ? 2.5 : 1.5;
+      const gPrice = price >= 30 && price <= 500 ? 5 : price <= 700 ? 4.5 : price <= 1000 ? 3.5 : 2;
+
+      const b = {
+        demand: wPts(gDemand, 20),
+        video: wPts(gVideo, 20),
+        comp: wPts(gComp, 15),
+        comm: wPts(gComm, 15),
+        qual: wPts(gQual, 10),
+        price: wPts(gPrice, 10),
+        seller: wPts(gSeller, 10),
+      };
+      const score = Math.round(Object.values(b).reduce((a, x) => a + x, 0));
+      const tier = score >= 80 ? "Priorizar" : score >= 65 ? "Testar" : score >= 50 ? "Oportunidade moderada" : "Baixa prioridade";
+      const idxPct = aff > 0 ? ((sales / aff) * 100).toFixed(1) : "0.0";
+      const strat = classifyLocalStrategy(sales, aff, commPct);
+
+      const flags = [];
+      if (sales < 20) flags.push("Vendas < 20");
+      if (rating > 0 && rating < 4.4) flags.push("Avaliação < 4,4");
+      if (commPct < 5) flags.push("Comissão < 5%");
+      if (aff > 5000) flags.push("Afiliados > 5 mil");
+      if (price > 1000) flags.push("Preço > R$ 1.000");
+
+      const attEl = document.getElementById("calc-attention");
+      if (flags.length) {
+        attEl.style.display = "block";
+        attEl.textContent = `Atenção (não descartado): ${flags.join(" • ")}`;
+      } else {
+        attEl.style.display = "none";
+      }
+
+      document.getElementById("calc-badge").textContent = `Score ${score}/100 • ${tier}`;
+      document.getElementById("calc-strategy").textContent = `${strat.category} • ${strat.action}`;
+      document.getElementById("calc-index").textContent = `Índice vendas/afiliados: ${idxPct}% • Comissão: R$ ${commBrl.toFixed(2)}`;
+      document.getElementById("calc-breakdown").textContent =
+        `Demanda ${b.demand.toFixed(1)}/20 • Vídeo ${b.video.toFixed(1)}/20 • Concorrência ${b.comp.toFixed(1)}/15 • Comissão R$ ${b.comm.toFixed(1)}/15 • Qualidade ${b.qual.toFixed(1)}/10 • Preço ${b.price.toFixed(1)}/10 • Loja ${b.seller.toFixed(1)}/10`;
+    }
+
+    document.getElementById("nav-tabs").addEventListener("click", (e) => { const b = e.target.closest(".tab-btn"); if (b) setTab(b.dataset.tab); });
+    document.querySelectorAll("[data-go-tab]").forEach((el) => el.addEventListener("click", () => setTab(el.dataset.goTab)));
     document.getElementById("mode-login").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("mode-signup").addEventListener("click", () => setAuthMode("signup"));
-
-    document.querySelectorAll(".chip[data-term]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.getElementById("query-input").value = chip.dataset.term;
-      });
-    });
+    document.querySelectorAll(".chip[data-term]").forEach((c) => c.addEventListener("click", () => { document.getElementById("query-input").value = c.dataset.term; }));
+    document.getElementById("btn-calc-run").addEventListener("click", calcScore);
 
     document.getElementById("runtime-key-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const inputVal = document.getElementById("runtime-sb-key").value.trim();
-      const fb = document.getElementById("runtime-key-feedback");
-      if (!initSupabaseClient(inputVal)) {
-        fb.textContent = "Chave inválida.";
-        return;
-      }
+      if (!initSupabaseClient(document.getElementById("runtime-sb-key").value.trim())) return;
       document.getElementById("runtime-sb-key").value = "";
-      fb.textContent = "Chave guardada neste navegador.";
-      await refreshSession();
-      await syncAutoMiningCheckbox();
-      await loadMetrics();
+      await refreshSession(); await syncAutoMiningCheckbox(); await loadMetrics();
     });
-
     document.getElementById("btn-clear-key").addEventListener("click", async () => {
-      localStorage.removeItem(STORAGE_KEY);
-      sb = null;
-      currentKey = "";
-      document.getElementById("runtime-key-feedback").textContent = "Chave removida.";
-      await refreshSession();
-      await syncAutoMiningCheckbox();
+      localStorage.removeItem(STORAGE_KEY); sb = null; currentKey = ""; await refreshSession();
     });
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fb = document.getElementById("login-feedback");
-      if (!sb) {
-        fb.textContent = "Guarde a chave pública em Acesso.";
-        return;
-      }
-      const email = document.getElementById("login-email").value.trim();
-      const password = document.getElementById("login-password").value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        if ((error.message || "").toLowerCase().includes("email not confirmed")) {
-          renderLoginConfirmationNotice(email, "Login bloqueado:");
-          return;
-        }
-        fb.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
-        return;
-      }
-      if (!data.user?.email_confirmed_at) {
-        await sb.auth.signOut().catch(() => {});
-        renderLoginConfirmationNotice(email, "Login bloqueado:");
-        await refreshSession();
-        return;
-      }
-      fb.innerHTML = `<span class="ok">Sessão iniciada!</span>`;
-      await refreshSession();
-      await syncAutoMiningCheckbox();
-      await loadMetrics();
-      setTab("account");
+      const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("login-email").value.trim(), password: document.getElementById("login-password").value });
+      if (error) { fb.innerHTML = `<span class="err">${esc(error.message)}</span>`; return; }
+      if (!data.user?.email_confirmed_at) { await sb.auth.signOut(); fb.innerHTML = `<span class="warn">Confirme seu e-mail antes de entrar.</span>`; return; }
+      await refreshSession(); await syncAutoMiningCheckbox(); await loadMetrics(); setTab("account");
     });
 
     document.getElementById("signup-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fb = document.getElementById("signup-feedback");
-      if (!sb) {
-        fb.textContent = "Guarde a chave pública em Acesso.";
-        return;
-      }
-      const displayName = document.getElementById("signup-name").value.trim();
-      const email = document.getElementById("signup-email").value.trim();
-      const password = document.getElementById("signup-password").value;
-      const confirm = document.getElementById("signup-password-confirm").value;
-      if (password !== confirm) {
-        fb.innerHTML = `<span class="err">As palavras-passe não coincidem.</span>`;
-        return;
-      }
-      const redirectTo = getRedirectUrl();
-      const { error } = await sb.auth.signUp({
-        email,
-        password,
-        options: {
-          ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
-          data: { display_name: displayName || undefined },
-        },
-      });
-      if (error) {
-        fb.innerHTML = `<span class="err">${escapeHtml(error.message)}</span>`;
-        return;
-      }
-      await sb.auth.signOut().catch(() => {});
-      document.getElementById("signup-form").reset();
-      fb.textContent = "";
-      renderLoginConfirmationNotice(email, "Conta criada!");
-      await refreshSession();
+      const p1 = document.getElementById("signup-password").value;
+      const p2 = document.getElementById("signup-password-confirm").value;
+      if (p1 !== p2) { fb.innerHTML = `<span class="err">As senhas não conferem.</span>`; return; }
+      const { error } = await sb.auth.signUp({ email: document.getElementById("signup-email").value.trim(), password: p1 });
+      fb.innerHTML = error ? `<span class="err">${esc(error.message)}</span>` : `<span class="ok">Conta criada! Confirme seu e-mail.</span>`;
     });
 
-    document.getElementById("btn-logout").addEventListener("click", async () => {
-      if (!sb) return;
-      await sb.auth.signOut();
-      document.getElementById("login-feedback").innerHTML = `<span class="muted">Sessão encerrada.</span>`;
-      await refreshSession();
-      await syncAutoMiningCheckbox();
-    });
+    document.getElementById("btn-logout").addEventListener("click", async () => { await sb.auth.signOut(); await refreshSession(); });
 
     document.getElementById("shopee-account-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const fb = document.getElementById("shopee-feedback");
       const token = await refreshSession();
-      if (!token) {
-        fb.textContent = "Inicie sessão em Acesso primeiro.";
-        return;
-      }
-      fb.textContent = "A enviar dados da conta para validação...";
-      const secretVal = document.getElementById("acc-secret").value.trim();
+      if (!token) return;
       const res = await fetch(`${SUPABASE_URL}/functions/v1/shopee-affiliate-proxy`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: currentKey,
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", apikey: currentKey, Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           action: "save_and_test",
           label: document.getElementById("acc-label").value.trim(),
           appId: document.getElementById("acc-appid").value.trim(),
           apiKey: document.getElementById("acc-key").value.trim(),
-          secret: secretVal || undefined,
+          secret: document.getElementById("acc-secret").value.trim() || undefined,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      const code = data.response?.errors?.[0]?.extensions?.code ?? res.status;
-      const msg = data.response?.errors?.[0]?.message ?? data.dbError ?? data.error ?? "verifique App ID e configuração no backend";
-      fb.textContent = data.ok ? "Ligação válida! Conta guardada." : `Falha na API (${code}): ${msg}`;
+      document.getElementById("shopee-feedback").textContent = data.ok ? "Conexão válida! Conta salva." : `Falha: ${data.error || res.status}`;
       await refreshSession();
     });
 
-    function renderProductCards(
-      items,
-      gridId = "results-grid",
-      emptyText = "Nenhum produto devolvido para os critérios selecionados."
-    ) {
+    function renderProductCards(items, gridId, emptyText = "Nenhum produto encontrado para os critérios selecionados.") {
       const grid = document.getElementById(gridId);
-      if (!grid) return;
-      if (!items || !items.length) {
-        grid.innerHTML = `<p class="muted">${escapeHtml(emptyText)}</p>`;
-        return;
-      }
+      if (!items?.length) { grid.innerHTML = `<p class="muted">${esc(emptyText)}</p>`; return; }
       grid.innerHTML = items.map((item, idx) => {
         const meta = item.raw_metadata || {};
-        const imgUrl = meta.image_url || "";
-        const shopName = meta.shop_name || item.source_mode || "";
-        const salesVal = item.sales_count ?? meta.sales ?? item.affiliates_count ?? 0;
+        const bd = meta.score_breakdown || {};
+        const sales = item.sales_count ?? meta.sales ?? item.affiliates_count ?? 0;
         const extraPct = Number(meta.extra_commission_pct || 0);
+        const flags = Array.isArray(meta.attention_flags) ? meta.attention_flags : [];
+        const strategy = meta.category_strategy || "Monitorar";
+        const action = meta.strategy_action || "Acompanhar sinais";
         return `
           <article class="card">
-            ${imgUrl ? `<img class="product-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" />` : ""}
+            ${meta.image_url ? `<img class="product-thumb" src="${esc(meta.image_url)}" alt="${esc(item.title)}" />` : ""}
             <div class="row-flex">
-              <span class="badge">Score ${Number(item.opportunity_score || 0)}/100 • ${escapeHtml(item.decision_tier || "")}</span>
-              <span class="muted">${escapeHtml(shopName)}</span>
+              <span class="badge">Score ${Number(item.opportunity_score || 0)}/100 • ${esc(item.decision_tier || "")}</span>
+              <span class="badge badge-info">${esc(strategy)} • ${esc(action)}</span>
             </div>
-            <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(item.title)}</h3>
+            <h3 style="font-size:14px;margin:10px 0 4px;">${esc(item.title)}</h3>
+            ${flags.length ? `<div class="attention-box">Atenção: ${esc(flags.join(" • "))}</div>` : ""}
             <div class="meta-grid">
               <div>Preço: R$ ${Number(item.price || 0).toFixed(2)}</div>
               <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})${extraPct > 0 ? ` • Extra ${extraPct}%` : ""}</div>
-              <div>Nota: ${escapeHtml(item.rating)}</div>
-              <div>Vendas: ${escapeHtml(salesVal)}</div>
-              <div style="grid-column:span 2;color:#94a3b8;">Afiliados (est. / API sem campo): ${salesVal ? `~${escapeHtml(salesVal)}` : "N/D"}</div>
+              <div>Nota: ${esc(item.rating)}</div>
+              <div>Vendas: ${esc(sales)}</div>
+              <div style="grid-column:span 2;color:#94a3b8;">Afiliados (proxy API): ~${esc(sales)} • Índice: ${Number(meta.opportunity_index_pct || 0)}% • Loja: ${esc(meta.shop_name || "—")}</div>
             </div>
+            <div class="breakdown">PDF: Demanda ${bd.demand ?? 0}/20 • Vídeo ${bd.video ?? 0}/20 • Concorrência ${bd.competition ?? 0}/15 • R$ ${bd.commission_brl ?? 0}/15 • Qualidade ${bd.quality ?? 0}/10 • Preço ${bd.price ?? 0}/10 • Loja ${bd.seller ?? 0}/10</div>
             <div class="actions">
-              <a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir p/ Flow</a>
+              <a href="${esc(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir anúncio</a>
               <button type="button" data-index="${idx}" class="btn-primary btn-schedule">Agendar</button>
             </div>
           </article>
         `;
       }).join("");
-
-      grid.querySelectorAll(".btn-schedule").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = items[Number(btn.dataset.index)];
-          if (!item) return;
-          document.getElementById("product-id").value = item.id || "";
-          document.getElementById("product-url").value = item.product_url || "";
-          document.getElementById("video-title").value = `${item.title} — teste rápido`;
-          document.getElementById("linked-product").innerHTML =
-            `Produto: ${escapeHtml(item.title)} (<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" style="color:#fb923c;">ligação do anúncio</a>)`;
-          setTab("queue");
-        });
-      });
+      grid.querySelectorAll(".btn-schedule").forEach((btn) => btn.addEventListener("click", () => {
+        const item = items[Number(btn.dataset.index)];
+        if (!item) return;
+        document.getElementById("product-id").value = item.id || "";
+        document.getElementById("product-url").value = item.product_url || "";
+        document.getElementById("video-title").value = `${item.title} — teste rápido`;
+        document.getElementById("linked-product").textContent = `Produto: ${item.title}`;
+        setTab("queue");
+      }));
     }
 
     document.getElementById("manual-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fb = document.getElementById("manual-feedback");
       const token = await refreshSession();
-      if (!token) {
-        fb.textContent = "Inicie sessão em Acesso para chamar manual-mining.";
-        return;
-      }
-      const query = document.getElementById("query-input").value.trim();
-      const competition = document.getElementById("competition-select").value;
-      const ticket = document.getElementById("ticket-select").value;
-      const showAllCatalog = Boolean(document.getElementById("show-all-catalog")?.checked);
-
-      fb.textContent = "A minerar conforme critérios selecionados...";
+      if (!token) { fb.textContent = "Faça login em Acesso."; return; }
+      fb.textContent = "Garimpando e pontuando...";
       const res = await fetch(`${SUPABASE_URL}/functions/v1/manual-mining`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: currentKey,
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ query, competition, ticket, showAllCatalog, limit: 50 }),
+        headers: { "Content-Type": "application/json", apikey: currentKey, Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          query: document.getElementById("query-input").value.trim(),
+          competition: document.getElementById("competition-select").value,
+          ticket: document.getElementById("ticket-select").value,
+          showAllCatalog: Boolean(document.getElementById("show-all-catalog")?.checked),
+          limit: 50,
+        }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        fb.textContent = `Erro: ${data.error || res.status}`;
-        return;
-      }
-      const fetchedNote = typeof data.total_fetched === "number" ? ` de ${data.total_fetched} na API` : "";
-      fb.textContent = `${data.count} produto(s) encontrado(s)${fetchedNote} para "${data.query}" (concorrência: ${competition}, ticket: ${ticket}).`;
+      if (!res.ok) { fb.textContent = `Erro: ${data.error || res.status}`; return; }
+      fb.textContent = `${data.count} produto(s) de ${data.total_fetched ?? data.count} na API.`;
       renderProductCards(data.items || [], "results-grid");
     });
+
+    async function loadRanking() {
+      if (!sb) return;
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      if (!user) return;
+      const { data } = await sb.from("mined_products").select("*").eq("user_id", user.id).order("opportunity_score", { ascending: false }).limit(50);
+      const tbody = document.getElementById("ranking-tbody");
+      tbody.innerHTML = (data || []).map((r) => {
+        const strat = r.raw_metadata?.category_strategy || "Monitorar";
+        const action = r.raw_metadata?.strategy_action || "Acompanhar sinais";
+        return `
+          <tr>
+            <td><a href="${esc(r.product_url)}" target="_blank" rel="noreferrer" style="color:#fb923c;text-decoration:none;">${esc(r.title)}</a></td>
+            <td><span class="badge badge-info">${esc(strat)}</span> <span class="muted">${esc(action)}</span></td>
+            <td>R$ ${Number(r.price || 0).toFixed(2)}</td>
+            <td>R$ ${Number(r.commission_brl || 0).toFixed(2)}</td>
+            <td>${esc(r.sales_count ?? r.affiliates_count ?? 0)}</td>
+            <td>~${esc(r.affiliates_count ?? 0)}</td>
+            <td><strong>${esc(r.opportunity_score)}</strong></td>
+            <td><span class="badge">${esc(r.decision_tier)}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" class="muted">Sem produtos salvos ainda.</td></tr>`;
+    }
+    document.getElementById("btn-refresh-ranking").addEventListener("click", loadRanking);
 
     document.getElementById("btn-run-daily").addEventListener("click", async () => {
       const fb = document.getElementById("daily-feedback");
       const token = await refreshSession();
-      if (!token) {
-        fb.textContent = "Inicie sessão em Acesso para executar daily-mining.";
-        return;
-      }
-      fb.textContent = "A minerar os mais vendidos da Shopee...";
+      if (!token) return;
+      fb.textContent = "Executando daily-mining...";
       const res = await fetch(`${SUPABASE_URL}/functions/v1/daily-mining`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: currentKey,
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", apikey: currentKey, Authorization: `Bearer ${token}` },
         body: JSON.stringify({ maxPages: 3, limit: 50 }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        fb.textContent = `Erro: ${data.error || res.status}`;
-        return;
-      }
-      const items = data.items || [];
-      fb.textContent = `${items.length} produto(s) aprovado(s) (varridos: ${data.scanned_nodes ?? items.length}).`;
-      renderProductCards(items, "daily-grid", "Nenhum mais vendido passou nos critérios rígidos do PDF.");
+      fb.textContent = `${(data.items || []).length} aprovado(s) de ${data.scanned_nodes ?? 0} varridos.`;
+      renderProductCards(data.items || [], "daily-grid");
     });
 
     document.getElementById("btn-load-saved").addEventListener("click", async () => {
-      const fb = document.getElementById("daily-feedback");
-      if (!sb) {
-        fb.textContent = "Guarde a chave pública em Acesso para consultar mined_products.";
-        return;
-      }
-      fb.textContent = "A carregar itens guardados...";
-      const { data, error } = await sb
-        .from("mined_products")
-        .select("*")
-        .eq("run_type", "daily_auto")
-        .order("created_at", { ascending: false })
-        .limit(24);
-      if (error) {
-        fb.textContent = `Erro: ${error.message}`;
-        return;
-      }
-      fb.textContent = `${data?.length ?? 0} item(ns) diário(s) guardado(s).`;
-      renderProductCards(data || [], "daily-grid", "Nenhum item diário guardado ainda.");
+      if (!sb) return;
+      const { data } = await sb.from("mined_products").select("*").eq("run_type", "daily_auto").order("created_at", { ascending: false }).limit(24);
+      renderProductCards(data || [], "daily-grid", "Nenhum item diário salvo ainda.");
     });
 
     const autoToggle = document.getElementById("toggle-auto-mining");
     const autoStatus = document.getElementById("auto-mining-status");
-
     async function syncAutoMiningCheckbox() {
-      if (!sb || !autoToggle || !autoStatus) return;
+      if (!sb) return;
       const { data } = await sb.auth.getSession();
       const user = data.session?.user;
-      if (!user) {
-        autoToggle.checked = false;
-        autoStatus.textContent = "Status: faça login";
-        return;
-      }
-      const { data: acc } = await sb
-        .from("affiliate_accounts")
-        .select("auto_mining_enabled")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      const enabled = Boolean(acc?.auto_mining_enabled);
-      autoToggle.checked = enabled;
-      autoStatus.textContent = enabled ? "Status: ativo (cron diário)" : "Status: desativado";
+      if (!user) { autoToggle.checked = false; autoStatus.textContent = "Status: faça login"; return; }
+      const { data: acc } = await sb.from("affiliate_accounts").select("auto_mining_enabled").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      autoToggle.checked = Boolean(acc?.auto_mining_enabled);
+      autoStatus.textContent = autoToggle.checked ? "Status: ativo" : "Status: desativado";
     }
-
-    autoToggle?.addEventListener("change", async () => {
+    autoToggle.addEventListener("change", async () => {
       const token = await refreshSession();
-      if (!token) {
-        autoToggle.checked = !autoToggle.checked;
-        autoStatus.textContent = "Faça login em Acesso primeiro.";
-        return;
-      }
+      if (!token) { autoToggle.checked = !autoToggle.checked; return; }
       const desired = autoToggle.checked;
-      autoStatus.textContent = desired ? "A criar job cron..." : "A remover job cron...";
-
       const res = await fetch(`${SUPABASE_URL}/functions/v1/daily-mining`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: currentKey,
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json", apikey: currentKey, Authorization: `Bearer ${token}` },
         body: JSON.stringify({ action: "set_auto_schedule", enabled: desired, cronExpr: "0 9 * * *" }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        autoToggle.checked = !desired;
-        autoStatus.textContent = `Erro: ${data.error || res.status}`;
-        return;
-      }
-      autoStatus.textContent = desired ? "Status: ativo (job criado)" : "Status: desativado (job removido)";
+      if (!res.ok || !data.ok) { autoToggle.checked = !desired; autoStatus.textContent = `Erro: ${data.error || res.status}`; return; }
+      autoStatus.textContent = desired ? "Status: ativo" : "Status: desativado";
     });
 
     document.getElementById("queue-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const fb = document.getElementById("queue-feedback");
-      if (!sb) {
-        fb.textContent = "Guarde a chave pública em Acesso para guardar na fila.";
-        return;
-      }
+      if (!sb) return;
       const { data: sessionData } = await sb.auth.getSession();
       const user = sessionData.session?.user;
-      if (!user || !user.email_confirmed_at) {
-        fb.textContent = "Inicie sessão com e-mail confirmado em Acesso primeiro.";
-        return;
-      }
+      if (!user) return;
       const file = document.getElementById("video-file").files[0];
       let storagePath = "pending_upload.mp4";
       if (file) {
         storagePath = `${user.id}/${Date.now()}_${file.name}`;
         const { error: upErr } = await sb.storage.from("videos").upload(storagePath, file);
-        if (upErr) {
-          fb.textContent = `Erro no upload (crie o bucket 'videos'): ${upErr.message}`;
-          return;
-        }
+        if (upErr) { fb.textContent = `Erro no upload: ${upErr.message}`; return; }
       }
-      const tags = document.getElementById("video-hashtags").value.split(/\s+/).filter(Boolean);
       const { error } = await sb.from("video_queue").insert({
         user_id: user.id,
         mined_product_id: document.getElementById("product-id").value || null,
         video_storage_path: storagePath,
         optimized_title: document.getElementById("video-title").value,
-        hashtags: tags,
+        hashtags: document.getElementById("video-hashtags").value.split(/\s+/).filter(Boolean),
         ai_generated_only: true,
         other_disclosure_flags: { sponsored: false, paid_partnership: false, edited_media: false },
         scheduled_for: new Date(document.getElementById("video-schedule").value).toISOString(),
         publish_status: "scheduled",
       });
-      fb.textContent = error ? `Erro ao guardar: ${error.message}` : "Agendado na fila com marcação de IA obrigatória!";
+      fb.textContent = error ? `Erro ao salvar: ${error.message}` : "Agendado na fila com marcação de IA obrigatória!";
       if (!error) await loadQueueStatus();
     });
 
-    function statusBadgeHtml(status) {
-      const s = String(status || "scheduled");
+    function statusBadgeHtml(s) {
       if (s === "published") return `<span class="badge">Publicado</span>`;
       if (s === "failed" || s === "error") return `<span class="badge badge-err">Erro</span>`;
       if (s === "processing") return `<span class="badge badge-info">Publicando</span>`;
@@ -1093,113 +715,40 @@
 
     function renderQueueList() {
       const grid = document.getElementById("queue-list-grid");
-      const fb = document.getElementById("queue-status-feedback");
-      if (!grid) return;
-
-      const filtered = currentQueueFilter === "all"
-        ? queueRowsCache
-        : queueRowsCache.filter((r) => {
-            const st = r.publish_status || "scheduled";
-            return currentQueueFilter === "failed" ? (st === "failed" || st === "error") : st === currentQueueFilter;
-          });
-
-      if (fb) fb.textContent = `${filtered.length} vídeo(s) exibido(s) (filtro: ${currentQueueFilter}).`;
-
-      if (!filtered.length) {
-        grid.innerHTML = `<p class="muted">Nenhum vídeo encontrado neste estado.</p>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map((row) => {
-        const errText = row.error_message || row.last_error || "";
-        const isFailed = row.publish_status === "failed" || row.publish_status === "error";
-        const tagsText = Array.isArray(row.hashtags) ? row.hashtags.join(" ") : "";
-        return `
-          <article class="card">
-            <div class="row-flex">
-              ${statusBadgeHtml(row.publish_status)}
-              <span class="muted">Tentativas: ${Number(row.retry_count || 0)}</span>
-            </div>
-            <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(row.optimized_title || "Sem título")}</h3>
-            <div class="muted" style="margin-bottom:8px;word-break:break-all;">Ficheiro: ${escapeHtml(row.video_storage_path || "—")}</div>
-            <div class="meta-grid">
-              <div>Agendado: ${escapeHtml(formatDatePt(row.scheduled_for))}</div>
-              <div>Publicado: ${escapeHtml(formatDatePt(row.published_at))}</div>
-              <div style="grid-column:span 2;">Tags: ${escapeHtml(tagsText || "—")}</div>
-            </div>
-            ${errText ? `<div class="error-box">Erro: ${escapeHtml(errText)}</div>` : ""}
-            <div class="actions" style="margin-top:12px;">
-              ${row.published_url ? `<a href="${escapeHtml(row.published_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Ver post</a>` : ""}
-              ${isFailed ? `<button type="button" class="btn-primary btn-retry-queue" data-id="${escapeHtml(row.id)}">Tentar novamente</button>` : ""}
-              <button type="button" class="btn-danger btn-delete-queue" data-id="${escapeHtml(row.id)}">Remover</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      grid.querySelectorAll(".btn-retry-queue").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!sb) return;
-          const id = btn.dataset.id;
-          const currentRow = queueRowsCache.find((r) => String(r.id) === String(id));
-          const { error } = await sb
-            .from("video_queue")
-            .update({
-              publish_status: "scheduled",
-              error_message: null,
-              retry_count: Number(currentRow?.retry_count || 0) + 1,
-              updated_at: new Date().toISOString(),
-            })
-            .eq("id", id);
-          if (fb) fb.textContent = error ? `Erro ao reagendar: ${error.message}` : "Vídeo reagendado para nova tentativa.";
-          await loadQueueStatus();
-        });
-      });
-
-      grid.querySelectorAll(".btn-delete-queue").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!sb) return;
-          const id = btn.dataset.id;
-          const { error } = await sb.from("video_queue").delete().eq("id", id);
-          if (fb) fb.textContent = error ? `Erro ao remover: ${error.message}` : "Item removido da fila.";
-          await loadQueueStatus();
-        });
-      });
+      const filtered = currentQueueFilter === "all" ? queueRowsCache : queueRowsCache.filter((r) => (r.publish_status || "scheduled") === currentQueueFilter);
+      if (!filtered.length) { grid.innerHTML = `<p class="muted">Nenhum vídeo neste status.</p>`; return; }
+      grid.innerHTML = filtered.map((row) => `
+        <article class="card">
+          <div class="row-flex">${statusBadgeHtml(row.publish_status)}<span class="muted">Tentativas: ${Number(row.retry_count || 0)}</span></div>
+          <h3 style="font-size:14px;margin:10px 0 4px;">${esc(row.optimized_title || "Sem título")}</h3>
+          <div class="meta-grid">
+            <div>Agendado: ${esc(fmtDate(row.scheduled_for))}</div>
+            <div>Publicado: ${esc(fmtDate(row.published_at))}</div>
+          </div>
+          ${row.error_message ? `<div class="error-box">Erro: ${esc(row.error_message)}</div>` : ""}
+          <div class="actions" style="margin-top:12px;">
+            <button type="button" class="btn-danger btn-delete-queue" data-id="${esc(row.id)}">Remover</button>
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll(".btn-delete-queue").forEach((btn) => btn.addEventListener("click", async () => {
+        await sb.from("video_queue").delete().eq("id", btn.dataset.id);
+        await loadQueueStatus();
+      }));
     }
 
     async function loadQueueStatus() {
-      const fb = document.getElementById("queue-status-feedback");
-      if (!sb) {
-        if (fb) fb.textContent = "Guarde a chave pública em Acesso para consultar video_queue.";
-        return;
-      }
+      if (!sb) return;
       const { data: sessionData } = await sb.auth.getSession();
       const user = sessionData.session?.user;
-      if (!user) {
-        if (fb) fb.textContent = "Inicie sessão em Acesso para ver seus vídeos.";
-        return;
-      }
-
-      if (fb) fb.textContent = "A carregar fila de vídeos...";
-      const { data, error } = await sb
-        .from("video_queue")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(60);
-
-      if (error) {
-        if (fb) fb.innerHTML = `<span class="err">Erro ao ler video_queue: ${escapeHtml(error.message)}</span>`;
-        return;
-      }
-
+      if (!user) return;
+      const { data } = await sb.from("video_queue").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(60);
       queueRowsCache = data || [];
       const countBy = (fn) => queueRowsCache.filter(fn).length;
       document.getElementById("qs-scheduled").textContent = countBy((r) => (r.publish_status || "scheduled") === "scheduled");
       document.getElementById("qs-processing").textContent = countBy((r) => r.publish_status === "processing");
       document.getElementById("qs-published").textContent = countBy((r) => r.publish_status === "published");
       document.getElementById("qs-failed").textContent = countBy((r) => r.publish_status === "failed" || r.publish_status === "error");
-
       renderQueueList();
     }
 
@@ -1208,9 +757,7 @@
       const chip = e.target.closest(".chip[data-qstatus]");
       if (!chip) return;
       currentQueueFilter = chip.dataset.qstatus;
-      document.querySelectorAll("#queue-filter-chips .chip").forEach((c) => {
-        c.classList.toggle("active", c === chip);
-      });
+      document.querySelectorAll("#queue-filter-chips .chip").forEach((c) => c.classList.toggle("active", c === chip));
       renderQueueList();
     });
 
@@ -1219,13 +766,22 @@
       const { data } = await sb.from("performance_snapshots").select("views,clicks,orders,commission_brl");
       if (!data) return;
       const sum = (k) => data.reduce((acc, r) => acc + Number(r[k] || 0), 0);
-      document.getElementById("m-views").textContent = sum("views");
-      document.getElementById("m-clicks").textContent = sum("clicks");
-      document.getElementById("m-orders").textContent = sum("orders");
-      document.getElementById("m-comm").textContent = `R$ ${sum("commission_brl").toFixed(2)}`;
+      const views = sum("views"), clicks = sum("clicks"), orders = sum("orders"), comm = sum("commission_brl");
+      const ctr = views > 0 ? (clicks / views) * 100 : 0;
+      const conv = clicks > 0 ? (orders / clicks) * 100 : 0;
+      const cpc = clicks > 0 ? comm / clicks : 0;
+      document.getElementById("m-views").textContent = views;
+      document.getElementById("m-clicks").textContent = clicks;
+      document.getElementById("m-orders").textContent = orders;
+      document.getElementById("m-comm").textContent = `R$ ${comm.toFixed(2)}`;
+      document.getElementById("m-ctr").textContent = `${ctr.toFixed(1)}%`;
+      document.getElementById("m-conv").textContent = `${conv.toFixed(1)}%`;
+      document.getElementById("m-cpc").textContent = `R$ ${cpc.toFixed(2)}`;
+      document.getElementById("m-status").textContent = orders >= 5 && conv >= 3 ? "Escalar" : clicks > 0 ? "Testar" : "Pausar";
     }
 
     initSupabaseClient(bootstrapKey());
+    calcScore();
     refreshSession();
     syncAutoMiningCheckbox();
     loadQueueStatus();
