@@ -538,11 +538,13 @@
 
     function renderProductCards(items, gridId, emptyText = "Nenhum produto encontrado para os critérios selecionados.") {
       const grid = document.getElementById(gridId);
+      if (!grid) return;
       if (!items?.length) { grid.innerHTML = `<p class="muted">${esc(emptyText)}</p>`; return; }
       grid.innerHTML = items.map((item, idx) => {
         const meta = item.raw_metadata || {};
         const bd = meta.score_breakdown || {};
         const sales = item.sales_count ?? meta.sales ?? item.affiliates_count ?? 0;
+        const aff = item.affiliates_count ?? sales;
         const extraPct = Number(meta.extra_commission_pct || 0);
         const flags = Array.isArray(meta.attention_flags) ? meta.attention_flags : [];
         const strategy = meta.category_strategy || "Monitorar";
@@ -561,7 +563,7 @@
               <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})${extraPct > 0 ? ` • Extra ${extraPct}%` : ""}</div>
               <div>Nota: ${esc(item.rating)}</div>
               <div>Vendas: ${esc(sales)}</div>
-              <div style="grid-column:span 2;color:#94a3b8;">Afiliados (proxy API): ~${esc(sales)} • Índice: ${Number(meta.opportunity_index_pct || 0)}% • Loja: ${esc(meta.shop_name || "—")}</div>
+              <div style="grid-column:span 2;color:#94a3b8;">Afiliados (proxy API): ~${esc(aff)} • Índice: ${Number(meta.opportunity_index_pct || 0)}% • Loja: ${esc(meta.shop_name || "—")}</div>
             </div>
             <div class="breakdown">PDF: Demanda ${bd.demand ?? 0}/20 • Vídeo ${bd.video ?? 0}/20 • Concorrência ${bd.competition ?? 0}/15 • R$ ${bd.commission_brl ?? 0}/15 • Qualidade ${bd.quality ?? 0}/10 • Preço ${bd.price ?? 0}/10 • Loja ${bd.seller ?? 0}/10</div>
             <div class="actions">
@@ -622,7 +624,7 @@
             <td>R$ ${Number(r.price || 0).toFixed(2)}</td>
             <td>R$ ${Number(r.commission_brl || 0).toFixed(2)}</td>
             <td>${esc(r.sales_count ?? r.affiliates_count ?? 0)}</td>
-            <td>~${esc(r.affiliates_count ?? 0)}</td>
+            <td>~${esc(r.affiliates_count ?? r.sales_count ?? 0)}</td>
             <td><strong>${esc(r.opportunity_score)}</strong></td>
             <td><span class="badge">${esc(r.decision_tier)}</span></td>
           </tr>
