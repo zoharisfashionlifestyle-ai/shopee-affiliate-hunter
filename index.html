@@ -288,7 +288,7 @@
               <option value="all">Todos (ignorar filtro)</option>
               <option value="low">Ticket Baixo (R$ 30–500)</option>
               <option value="medium">Ticket Médio (R$ 500–1000)</option>
-              <option value="high">Ticket Alto (acima de R$ 1000)</option>
+              <option value="high">Ticket Alto (&gt; R$ 1000 • comissão extra)</option>
             </select>
           </div>
           <button type="submit" class="btn-primary">Buscar &amp; Pontuar</button>
@@ -299,7 +299,11 @@
           <button type="button" class="chip" data-term="material escolar">material escolar</button>
           <button type="button" class="chip" data-term="viagem">viagem</button>
           <button type="button" class="chip" data-term="organizador cozinha">organizador cozinha</button>
-          <span class="rules-note">Base: nota ≥ 4,5 • comissão ≥ 8% • concorrência e ticket configuráveis</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;cursor:pointer;color:#cbd5e1;font-size:12px;">
+            <input type="checkbox" id="show-all-catalog" />
+            Catálogo completo da API (sem cortar)
+          </label>
+          <span class="rules-note">Base: nota ≥ 4,5 • comissão ≥ 8% (ticket alto: comissão extra &gt; 0%)</span>
         </div>
       </form>
       <p id="manual-feedback" class="muted" style="margin-top:12px;"></p>
@@ -805,6 +809,7 @@
         const imgUrl = meta.image_url || "";
         const shopName = meta.shop_name || item.source_mode || "";
         const salesVal = item.sales_count ?? meta.sales ?? item.affiliates_count ?? 0;
+        const extraPct = Number(meta.extra_commission_pct || 0);
         return `
           <article class="card">
             ${imgUrl ? `<img class="product-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" />` : ""}
@@ -815,9 +820,10 @@
             <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(item.title)}</h3>
             <div class="meta-grid">
               <div>Preço: R$ ${Number(item.price || 0).toFixed(2)}</div>
-              <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})</div>
+              <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})${extraPct > 0 ? ` • Extra ${extraPct}%` : ""}</div>
               <div>Nota: ${escapeHtml(item.rating)}</div>
               <div>Vendas: ${escapeHtml(salesVal)}</div>
+              <div style="grid-column:span 2;color:#94a3b8;">Afiliados (est. / API sem campo): ${salesVal ? `~${escapeHtml(salesVal)}` : "N/D"}</div>
             </div>
             <div class="actions">
               <a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir p/ Flow</a>
@@ -852,6 +858,7 @@
       const query = document.getElementById("query-input").value.trim();
       const competition = document.getElementById("competition-select").value;
       const ticket = document.getElementById("ticket-select").value;
+      const showAllCatalog = Boolean(document.getElementById("show-all-catalog")?.checked);
 
       fb.textContent = "A minerar conforme critérios selecionados...";
       const res = await fetch(`${SUPABASE_URL}/functions/v1/manual-mining`, {
@@ -861,14 +868,15 @@
           apikey: currentKey,
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ query, competition, ticket, limit: 30 }),
+        body: JSON.stringify({ query, competition, ticket, showAllCatalog, limit: 50 }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         fb.textContent = `Erro: ${data.error || res.status}`;
         return;
       }
-      fb.textContent = `${data.count} produto(s) encontrado(s) para "${data.query}" (concorrência: ${competition}, ticket: ${ticket}).`;
+      const fetchedNote = typeof data.total_fetched === "number" ? ` de ${data.total_fetched} na API` : "";
+      fb.textContent = `${data.count} produto(s) encontrado(s)${fetchedNote} para "${data.query}" (concorrência: ${competition}, ticket: ${ticket}).`;
       renderProductCards(data.items || [], "results-grid");
     });
 
