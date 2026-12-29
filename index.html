@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -176,6 +176,15 @@
       gap: 14px;
       margin-top: 14px;
     }
+    .product-thumb {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -243,8 +252,8 @@
       <div>
         <h1>Shopee Affiliate Hunter</h1>
         <div class="status-line">
-          <p id="auth-status" class="sub">Verificando sessão...</p>
-          <span id="shopee-badge" class="status-pill">Shopee: verificando...</span>
+          <p id="auth-status" class="sub">A verificar sessão...</p>
+          <span id="shopee-badge" class="status-pill">Shopee: a verificar...</span>
         </div>
       </div>
       <nav id="nav-tabs">
@@ -287,10 +296,10 @@
       <div class="card row-flex">
         <div>
           <h2 style="margin:0 0 4px;font-size:16px;">Mineração Diária Automática</h2>
-          <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens salvos em <code>mined_products</code>.</p>
+          <p class="muted" style="margin:0;">Dispara <code>daily-mining</code> ou carrega itens guardados em <code>mined_products</code>.</p>
         </div>
         <div class="actions" style="flex:0 0 auto;">
-          <button type="button" id="btn-run-daily" class="btn-primary">Rodar daily-mining</button>
+          <button type="button" id="btn-run-daily" class="btn-primary">Executar daily-mining</button>
           <button type="button" id="btn-load-saved" class="btn-secondary">Atualizar lista</button>
         </div>
       </div>
@@ -305,7 +314,7 @@
         <input id="product-url" type="hidden" />
         <input id="product-id" type="hidden" />
         <div class="field">
-          <label for="video-file">Arquivo de vídeo (MP4/MOV)</label>
+          <label for="video-file">Ficheiro de vídeo (MP4/MOV)</label>
           <input id="video-file" type="file" accept="video/mp4,video/quicktime" />
         </div>
         <div class="field">
@@ -321,12 +330,12 @@
           <input id="video-schedule" type="datetime-local" required />
         </div>
         <div class="ai-box">
-          <label><input type="checkbox" checked disabled /> Conteúdo feito por IA (obrigatório / travado)</label>
+          <label><input type="checkbox" checked disabled /> Conteúdo feito por IA (obrigatório / bloqueado)</label>
           <label class="off"><input type="checkbox" disabled /> Patrocinado / Publi (desmarcado)</label>
           <label class="off"><input type="checkbox" disabled /> Parceria paga (desmarcado)</label>
           <label class="off"><input type="checkbox" disabled /> Outras marcações (desmarcadas)</label>
         </div>
-        <button type="submit" class="btn-primary">Salvar na Fila &amp; Agendar</button>
+        <button type="submit" class="btn-primary">Guardar na Fila &amp; Agendar</button>
         <p id="queue-feedback" class="ok" style="margin-top:10px;"></p>
       </form>
     </section>
@@ -347,12 +356,12 @@
         <div class="row-flex" style="margin-bottom:12px;">
           <div>
             <h2 style="margin:0;font-size:16px;">Dados da Conta API Afiliados Shopee</h2>
-            <p id="shopee-detail" class="muted" style="margin:4px 0 0;">Status ainda não carregado.</p>
+            <p id="shopee-detail" class="muted" style="margin:4px 0 0;">Estado ainda não carregado.</p>
           </div>
-          <button type="button" class="inline-link" data-go-tab="auth">Gerenciar login / registro</button>
+          <button type="button" class="inline-link" data-go-tab="auth">Gerir login / registo</button>
         </div>
         <div class="field">
-          <label for="acc-label">Rótulo da conta</label>
+          <label for="acc-label">Etiqueta da conta</label>
           <input id="acc-label" type="text" placeholder="Ex.: Zoharis_shoppe" required />
         </div>
         <div class="field">
@@ -367,7 +376,7 @@
           <label for="acc-secret">API Secret / Senha da API (opcional — deixe em branco se usar env)</label>
           <input id="acc-secret" type="password" placeholder="Assinatura SHA256 configurada no backend se vazio" />
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Salvar &amp; Testar Conexão API</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Guardar &amp; Testar Ligação API</button>
         <p id="shopee-feedback" class="muted" style="margin-top:10px;"></p>
       </form>
     </section>
@@ -387,8 +396,8 @@
             <input id="login-email" type="email" placeholder="seu@email.com" required />
           </div>
           <div class="field">
-            <label for="login-password">Senha</label>
-            <input id="login-password" type="password" placeholder="Sua senha" required />
+            <label for="login-password">Palavra-passe</label>
+            <input id="login-password" type="password" placeholder="A sua palavra-passe" required />
           </div>
           <div class="actions">
             <button type="submit" class="btn-primary">Entrar</button>
@@ -398,7 +407,7 @@
         </form>
 
         <form id="signup-form" style="display:none;">
-          <h2 style="margin:0 0 12px;font-size:16px;">Registrar nova conta</h2>
+          <h2 style="margin:0 0 12px;font-size:16px;">Registar nova conta</h2>
           <div class="field">
             <label for="signup-name">Nome ou marca (opcional)</label>
             <input id="signup-name" type="text" placeholder="Ex.: Loja Zoharis" />
@@ -408,12 +417,12 @@
             <input id="signup-email" type="email" placeholder="seu@email.com" required />
           </div>
           <div class="field">
-            <label for="signup-password">Senha (mín. 6 caracteres)</label>
-            <input id="signup-password" type="password" minlength="6" placeholder="Crie uma senha" required />
+            <label for="signup-password">Palavra-passe (mín. 6 caracteres)</label>
+            <input id="signup-password" type="password" minlength="6" placeholder="Crie uma palavra-passe" required />
           </div>
           <div class="field">
-            <label for="signup-password-confirm">Confirmar senha</label>
-            <input id="signup-password-confirm" type="password" minlength="6" placeholder="Repita a senha" required />
+            <label for="signup-password-confirm">Confirmar palavra-passe</label>
+            <input id="signup-password-confirm" type="password" minlength="6" placeholder="Repita a palavra-passe" required />
           </div>
           <button type="submit" class="btn-primary" style="width:100%;">Criar conta no Supabase</button>
           <div id="signup-feedback" class="muted" style="margin-top:10px;"></div>
@@ -422,12 +431,12 @@
         <hr class="divider" />
 
         <form id="runtime-key-form">
-          <h3 style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">Chave pública do projeto (salva no navegador)</h3>
+          <h3 style="margin:0 0 8px;font-size:13px;color:#cbd5e1;">Chave pública do projeto (guardada no navegador)</h3>
           <div class="field">
             <input id="runtime-sb-key" type="password" placeholder="sb_publishable_... ou eyJ..." autocomplete="off" />
           </div>
           <div class="actions">
-            <button type="submit" class="btn-secondary">Salvar chave no navegador</button>
+            <button type="submit" class="btn-secondary">Guardar chave no navegador</button>
             <button type="button" id="btn-clear-key" class="btn-secondary">Limpar</button>
           </div>
           <p id="runtime-key-feedback" class="muted" style="margin-top:8px;"></p>
@@ -518,8 +527,8 @@
     async function refreshShopeeStatus(userId) {
       const detail = document.getElementById("shopee-detail");
       if (!sb || !userId) {
-        setShopeeBadge("Shopee: desconectada", "#fbbf24", "rgba(251,191,36,0.4)");
-        if (detail) detail.textContent = "Faça login para consultar o status da conta Shopee.";
+        setShopeeBadge("Shopee: desligada", "#fbbf24", "rgba(251,191,36,0.4)");
+        if (detail) detail.textContent = "Inicie sessão para consultar o estado da conta Shopee.";
         return;
       }
       try {
@@ -531,14 +540,19 @@
           .limit(1)
           .maybeSingle();
 
-        if (error || !acc) {
-          setShopeeBadge("Shopee: não conectada", "#fbbf24", "rgba(251,191,36,0.4)");
-          if (detail) detail.textContent = "Nenhuma conta Shopee vinculada ainda.";
+        if (error) {
+          setShopeeBadge("Shopee: erro permissão", "#f87171", "rgba(248,113,113,0.45)");
+          if (detail) detail.textContent = `Erro ao ler affiliate_accounts: ${error.message}`;
+          return;
+        }
+        if (!acc) {
+          setShopeeBadge("Shopee: não ligada", "#fbbf24", "rgba(251,191,36,0.4)");
+          if (detail) detail.textContent = "Nenhuma conta Shopee associada ainda.";
           return;
         }
         if (acc.status === "connected") {
-          setShopeeBadge(`Shopee conectada: ${acc.label}`, "#34d399", "rgba(52,211,153,0.45)");
-          if (detail) detail.textContent = `Conectada (${acc.label}) — última verificação: ${acc.last_verified_at || "recente"}`;
+          setShopeeBadge(`Shopee ligada: ${acc.label}`, "#34d399", "rgba(52,211,153,0.45)");
+          if (detail) detail.textContent = `Ligada (${acc.label}) — última verificação: ${acc.last_verified_at || "recente"}`;
         } else {
           setShopeeBadge(`Shopee erro: ${acc.label}`, "#f87171", "rgba(248,113,113,0.45)");
           if (detail) detail.textContent = `Último teste com falha (${acc.status}) para ${acc.label}.`;
@@ -551,7 +565,7 @@
     async function refreshSession() {
       const statusEl = document.getElementById("auth-status");
       if (!sb) {
-        statusEl.textContent = "Aguardando chave pública na aba Acesso";
+        statusEl.textContent = "A aguardar chave pública em Acesso";
         await refreshShopeeStatus(null);
         return null;
       }
@@ -559,7 +573,7 @@
         const { data } = await sb.auth.getSession();
         const user = data.session?.user;
         if (!user) {
-          statusEl.textContent = "Não autenticado (vá em Acesso)";
+          statusEl.textContent = "Não autenticado (vá a Acesso)";
           await refreshShopeeStatus(null);
           return null;
         }
@@ -569,7 +583,7 @@
           await refreshShopeeStatus(null);
           return null;
         }
-        statusEl.textContent = `Conectado: ${user.email}`;
+        statusEl.textContent = `Ligado: ${user.email}`;
         await refreshShopeeStatus(user.id);
         return data.session.access_token;
       } catch {
@@ -589,7 +603,7 @@
       const safeEmail = escapeHtml(pendingConfirmationEmail);
       const safePrefix = prefixText ? `${escapeHtml(prefixText)} ` : "";
       fb.innerHTML = `
-        <div class="warn" style="font-weight:600;">${safePrefix}Confirme o e-mail enviado para <strong>${safeEmail}</strong> antes de fazer login.</div>
+        <div class="warn" style="font-weight:600;">${safePrefix}Confirme o e-mail enviado para <strong>${safeEmail}</strong> antes de iniciar sessão.</div>
         <div style="margin-top:6px;"><button type="button" id="btn-resend-confirmation" class="inline-link">Reenviar e-mail de confirmação</button></div>
       `;
       document.getElementById("btn-resend-confirmation")?.addEventListener("click", async () => {
@@ -602,7 +616,7 @@
         });
         fb.innerHTML = error
           ? `<span class="err">Erro ao reenviar: ${escapeHtml(error.message)}</span>`
-          : `<span class="ok">Novo link enviado para ${safeEmail}.</span>`;
+          : `<span class="ok">Nova ligação enviada para ${safeEmail}.</span>`;
       });
     }
 
@@ -629,7 +643,7 @@
         return;
       }
       document.getElementById("runtime-sb-key").value = "";
-      fb.textContent = "Chave salva neste navegador.";
+      fb.textContent = "Chave guardada neste navegador.";
       await refreshSession();
       await loadMetrics();
     });
@@ -646,7 +660,7 @@
       e.preventDefault();
       const fb = document.getElementById("login-feedback");
       if (!sb) {
-        fb.textContent = "Salve a chave pública na aba Acesso.";
+        fb.textContent = "Guarde a chave pública em Acesso.";
         return;
       }
       const email = document.getElementById("login-email").value.trim();
@@ -676,7 +690,7 @@
       e.preventDefault();
       const fb = document.getElementById("signup-feedback");
       if (!sb) {
-        fb.textContent = "Salve a chave pública na aba Acesso.";
+        fb.textContent = "Guarde a chave pública em Acesso.";
         return;
       }
       const displayName = document.getElementById("signup-name").value.trim();
@@ -684,7 +698,7 @@
       const password = document.getElementById("signup-password").value;
       const confirm = document.getElementById("signup-password-confirm").value;
       if (password !== confirm) {
-        fb.innerHTML = `<span class="err">As senhas não conferem.</span>`;
+        fb.innerHTML = `<span class="err">As palavras-passe não coincidem.</span>`;
         return;
       }
       const redirectTo = getRedirectUrl();
@@ -719,10 +733,10 @@
       const fb = document.getElementById("shopee-feedback");
       const token = await refreshSession();
       if (!token) {
-        fb.textContent = "Faça login na aba Acesso primeiro.";
+        fb.textContent = "Inicie sessão em Acesso primeiro.";
         return;
       }
-      fb.textContent = "Enviando dados da conta para validação...";
+      fb.textContent = "A enviar dados da conta para validação...";
       const secretVal = document.getElementById("acc-secret").value.trim();
       const res = await fetch(`${SUPABASE_URL}/functions/v1/shopee-affiliate-proxy`, {
         method: "POST",
@@ -742,35 +756,41 @@
       const data = await res.json().catch(() => ({}));
       const code = data.response?.errors?.[0]?.extensions?.code ?? res.status;
       const msg = data.response?.errors?.[0]?.message ?? data.error ?? "verifique App ID e configuração no backend";
-      fb.textContent = data.ok ? "Conexão válida! Conta salva." : `Falha na API (${code}): ${msg}`;
+      fb.textContent = data.ok ? "Ligação válida! Conta guardada." : `Falha na API (${code}): ${msg}`;
       await refreshSession();
     });
 
     function renderCards(items) {
       const grid = document.getElementById("results-grid");
       if (!items || !items.length) {
-        grid.innerHTML = `<p class="muted">Nenhum produto retornado para os critérios do PDF.</p>`;
+        grid.innerHTML = `<p class="muted">Nenhum produto devolvido para os critérios do PDF.</p>`;
         return;
       }
-      grid.innerHTML = items.map((item, idx) => `
-        <article class="card">
-          <div class="row-flex">
-            <span class="badge">Score ${Number(item.opportunity_score || 0)}/100 • ${escapeHtml(item.decision_tier || "")}</span>
-            <span class="muted">${escapeHtml(item.source_mode || "")}</span>
-          </div>
-          <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(item.title)}</h3>
-          <div class="meta-grid">
-            <div>Preço: R$ ${Number(item.price || 0).toFixed(2)}</div>
-            <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})</div>
-            <div>Nota: ${escapeHtml(item.rating)}</div>
-            <div>Afiliados: ${escapeHtml(item.affiliates_count)}</div>
-          </div>
-          <div class="actions">
-            <a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir p/ Flow</a>
-            <button type="button" data-index="${idx}" class="btn-primary btn-schedule">Agendar</button>
-          </div>
-        </article>
-      `).join("");
+      grid.innerHTML = items.map((item, idx) => {
+        const meta = item.raw_metadata || {};
+        const imgUrl = meta.image_url || "";
+        const shopName = meta.shop_name || item.source_mode || "";
+        return `
+          <article class="card">
+            ${imgUrl ? `<img class="product-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" />` : ""}
+            <div class="row-flex">
+              <span class="badge">Score ${Number(item.opportunity_score || 0)}/100 • ${escapeHtml(item.decision_tier || "")}</span>
+              <span class="muted">${escapeHtml(shopName)}</span>
+            </div>
+            <h3 style="font-size:14px;margin:10px 0 4px;">${escapeHtml(item.title)}</h3>
+            <div class="meta-grid">
+              <div>Preço: R$ ${Number(item.price || 0).toFixed(2)}</div>
+              <div>Comissão: ${Number(item.commission_pct || 0)}% (R$ ${Number(item.commission_brl || 0).toFixed(2)})</div>
+              <div>Nota: ${escapeHtml(item.rating)}</div>
+              <div>Vendas: ${escapeHtml(item.affiliates_count)}</div>
+            </div>
+            <div class="actions">
+              <a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" class="btn-secondary">Abrir p/ Flow</a>
+              <button type="button" data-index="${idx}" class="btn-primary btn-schedule">Agendar</button>
+            </div>
+          </article>
+        `;
+      }).join("");
 
       grid.querySelectorAll(".btn-schedule").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -780,7 +800,7 @@
           document.getElementById("product-url").value = item.product_url || "";
           document.getElementById("video-title").value = `${item.title} — teste rápido`;
           document.getElementById("linked-product").innerHTML =
-            `Produto: ${escapeHtml(item.title)} (<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" style="color:#fb923c;">link do anúncio</a>)`;
+            `Produto: ${escapeHtml(item.title)} (<a href="${escapeHtml(item.product_url)}" target="_blank" rel="noreferrer" style="color:#fb923c;">ligação do anúncio</a>)`;
           setTab("queue");
         });
       });
@@ -791,10 +811,10 @@
       const fb = document.getElementById("manual-feedback");
       const token = await refreshSession();
       if (!token) {
-        fb.textContent = "Faça login na aba Acesso para chamar manual-mining.";
+        fb.textContent = "Inicie sessão em Acesso para chamar manual-mining.";
         return;
       }
-      fb.textContent = "Minerando conforme metodologia do PDF...";
+      fb.textContent = "A minerar conforme metodologia do PDF...";
       const res = await fetch(`${SUPABASE_URL}/functions/v1/manual-mining`, {
         method: "POST",
         headers: {
@@ -817,7 +837,7 @@
       const out = document.getElementById("daily-output");
       const token = await refreshSession();
       if (!token) {
-        out.textContent = "Faça login na aba Acesso para executar daily-mining.";
+        out.textContent = "Inicie sessão em Acesso para executar daily-mining.";
         return;
       }
       const res = await fetch(`${SUPABASE_URL}/functions/v1/daily-mining`, {
@@ -840,7 +860,7 @@
     document.getElementById("btn-load-saved").addEventListener("click", async () => {
       const out = document.getElementById("daily-output");
       if (!sb) {
-        out.textContent = "Salve a chave pública na aba Acesso para consultar mined_products.";
+        out.textContent = "Guarde a chave pública em Acesso para consultar mined_products.";
         return;
       }
       const { data, error } = await sb.from("mined_products").select("*").order("created_at", { ascending: false }).limit(24);
@@ -851,13 +871,13 @@
       e.preventDefault();
       const fb = document.getElementById("queue-feedback");
       if (!sb) {
-        fb.textContent = "Salve a chave pública na aba Acesso para salvar na fila.";
+        fb.textContent = "Guarde a chave pública em Acesso para guardar na fila.";
         return;
       }
       const { data: sessionData } = await sb.auth.getSession();
       const user = sessionData.session?.user;
       if (!user || !user.email_confirmed_at) {
-        fb.textContent = "Faça login com e-mail confirmado na aba Acesso primeiro.";
+        fb.textContent = "Inicie sessão com e-mail confirmado em Acesso primeiro.";
         return;
       }
       const file = document.getElementById("video-file").files[0];
@@ -882,7 +902,7 @@
         scheduled_for: new Date(document.getElementById("video-schedule").value).toISOString(),
         publish_status: "scheduled",
       });
-      fb.textContent = error ? `Erro ao salvar: ${error.message}` : "Agendado na fila com marcação de IA obrigatória!";
+      fb.textContent = error ? `Erro ao guardar: ${error.message}` : "Agendado na fila com marcação de IA obrigatória!";
     });
 
     async function loadMetrics() {
