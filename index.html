@@ -92,19 +92,25 @@
     }
     .grid-search {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 2fr 1fr 1fr auto;
       gap: 12px;
       align-items: end;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
+      .grid-search { grid-template-columns: 1fr 1fr; }
+      .grid-search > button { grid-column: span 2; }
+    }
+    @media (max-width: 600px) {
       .grid-search { grid-template-columns: 1fr; }
+      .grid-search > button { grid-column: span 1; }
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    input, button, a.btn-secondary { font: inherit; }
+    input, select, button, a.btn-secondary { font: inherit; }
     input[type="text"],
     input[type="email"],
     input[type="password"],
-    input[type="datetime-local"] {
+    input[type="datetime-local"],
+    select {
       width: 100%;
       background: var(--panel-2);
       color: var(--text);
@@ -267,6 +273,24 @@
             <label for="query-input">Produto ou nicho (ex.: piscina, material escolar)</label>
             <input id="query-input" type="text" value="material escolar" required />
           </div>
+          <div>
+            <label for="competition-select">Concorrência</label>
+            <select id="competition-select">
+              <option value="all">Todos (ignorar filtro)</option>
+              <option value="low">Baixa Concorrência (até 500)</option>
+              <option value="medium">Média Concorrência (500 a 1000)</option>
+              <option value="high">Alta Concorrência (acima de 1000)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ticket-select">Ticket</label>
+            <select id="ticket-select">
+              <option value="all">Todos (ignorar filtro)</option>
+              <option value="low">Ticket Baixo (R$ 30–500)</option>
+              <option value="medium">Ticket Médio (R$ 500–1000)</option>
+              <option value="high">Ticket Alto (acima de R$ 1000)</option>
+            </select>
+          </div>
           <button type="submit" class="btn-primary">Buscar &amp; Pontuar</button>
         </div>
         <div class="chips">
@@ -275,7 +299,7 @@
           <button type="button" class="chip" data-term="material escolar">material escolar</button>
           <button type="button" class="chip" data-term="viagem">viagem</button>
           <button type="button" class="chip" data-term="organizador cozinha">organizador cozinha</button>
-          <span class="rules-note">Critérios PDF bloqueados: nota ≥ 4,7 • comissão ≥ 10% • até 500 afiliados • R$ 30–500</span>
+          <span class="rules-note">Base: nota ≥ 4,5 • comissão ≥ 8% • concorrência e ticket configuráveis</span>
         </div>
       </form>
       <p id="manual-feedback" class="muted" style="margin-top:12px;"></p>
@@ -768,7 +792,7 @@
     function renderProductCards(
       items,
       gridId = "results-grid",
-      emptyText = "Nenhum produto devolvido para os critérios do PDF."
+      emptyText = "Nenhum produto devolvido para os critérios selecionados."
     ) {
       const grid = document.getElementById(gridId);
       if (!grid) return;
@@ -825,7 +849,11 @@
         fb.textContent = "Inicie sessão em Acesso para chamar manual-mining.";
         return;
       }
-      fb.textContent = "A minerar conforme metodologia do PDF...";
+      const query = document.getElementById("query-input").value.trim();
+      const competition = document.getElementById("competition-select").value;
+      const ticket = document.getElementById("ticket-select").value;
+
+      fb.textContent = "A minerar conforme critérios selecionados...";
       const res = await fetch(`${SUPABASE_URL}/functions/v1/manual-mining`, {
         method: "POST",
         headers: {
@@ -833,14 +861,14 @@
           apikey: currentKey,
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ query: document.getElementById("query-input").value.trim() }),
+        body: JSON.stringify({ query, competition, ticket, limit: 30 }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         fb.textContent = `Erro: ${data.error || res.status}`;
         return;
       }
-      fb.textContent = `${data.count} produto(s) encontrado(s) para "${data.query}".`;
+      fb.textContent = `${data.count} produto(s) encontrado(s) para "${data.query}" (concorrência: ${competition}, ticket: ${ticket}).`;
       renderProductCards(data.items || [], "results-grid");
     });
 
